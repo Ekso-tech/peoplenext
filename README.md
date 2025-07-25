@@ -1,6 +1,6 @@
-### Next Generation employee management app for small and medium size org
+### peoplenext
 
-Next Generation employee management app for small and medium size org
+Next Generation HRMS
 
 ### Installation
 

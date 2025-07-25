@@ -1,7 +1,7 @@
 app_name = "peoplenext"
-app_title = "Next Generation employee management app for small and medium size org"
-app_publisher = "Digifyme Tech Solutions Pvt Ltd"
-app_description = "Next Generation employee management app for small and medium size org"
+app_title = "peoplenext"
+app_publisher = "Digifyme Tech solutions Pvt Ltd"
+app_description = "Next Generation HRMS"
 app_email = "connect@digifyme.tech"
 app_license = "mit"
 
@@ -15,7 +15,7 @@ app_license = "mit"
 # 	{
 # 		"name": "peoplenext",
 # 		"logo": "/assets/peoplenext/logo.png",
-# 		"title": "Next Generation employee management app for small and medium size org",
+# 		"title": "peoplenext",
 # 		"route": "/peoplenext",
 # 		"has_permission": "peoplenext.api.permission.has_app_permission"
 # 	}

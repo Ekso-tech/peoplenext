@@ -1,9 +1,9 @@
 [project]
 name = "peoplenext"
 authors = [
-    { name = "Digifyme Tech Solutions Pvt Ltd", email = "connect@digifyme.tech"}
+    { name = "Digifyme Tech solutions Pvt Ltd", email = "connect@digifyme.tech"}
 ]
-description = "Next Generation employee management app for small and medium size org"
+description = "Next Generation HRMS"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
