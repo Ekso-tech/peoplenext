@@ -68,7 +68,7 @@
 
     /* Main Content Styles */
     .main-content {
-        padding: 20px 20px 20px 300px;
+        padding: 20px 20px 20px 20px;
         min-height: 100vh;
     }
 
@@ -174,7 +174,7 @@
         
         .main-content {
             padding: 20px;
-            margin-top: 60px;
+            margin-top: 20px;
         }
     }
 </style>
@@ -198,38 +198,24 @@
     <h1 class="page-title">My Dashboard</h1>
     
     <div class="action-tiles">
-        <div class="action-tile job-openings">
-            <div class="tile-header">
-                <div class="tile-icon job-openings">
-                    <i class="fas fa-briefcase"></i>
+        {% for data in dashboard_data %}
+            {% if data.link %}
+            <a href="{{ data.link }}" style="text-decoration: none;">
+            {% endif %}
+                <div class="action-tile {{ data.class.lower() }}">
+                    <div class="tile-header">
+                        <div class="tile-icon {{ data.class.lower() }}">
+                            <i class="{{ data.image }}"></i>
+                        </div>
+                        <h3 class="tile-title">{{ data.title }}</h3>
+                    </div>
+                    <div class="tile-count">{{ data.count }}</div>
+                    <p class="tile-description">{{ data.description }}</p>
                 </div>
-                <h3 class="tile-title">Job Openings</h3>
-            </div>
-            <div class="tile-count">12</div>
-            <p class="tile-description">Active job positions available</p>
-        </div>
-        
-        <div class="action-tile job-referrals">
-            <div class="tile-header">
-                <div class="tile-icon job-referrals">
-                    <i class="fas fa-user-plus"></i>
-                </div>
-                <h3 class="tile-title">Job Referrals</h3>
-            </div>
-            <div class="tile-count">8</div>
-            <p class="tile-description">Pending referral requests</p>
-        </div>
-        
-        <div class="action-tile pending-interviews">
-            <div class="tile-header">
-                <div class="tile-icon pending-interviews">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
-                <h3 class="tile-title">Pending Interviews</h3>
-            </div>
-            <div class="tile-count">5</div>
-            <p class="tile-description">Scheduled interviews this week</p>
-        </div>
+            {% if data.link %}
+            </a>
+            {% endif %}
+        {% endfor %}
     </div>
 </div>
 {% endblock %}
