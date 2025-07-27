@@ -418,7 +418,7 @@
 </div>
 
 <div class="header-web">
-    <h2>Welcome back, {{ user_name }}</h2>
+            <h2>Welcome back, {{ user_name }}</h2>
 </div>
 
 <!-- Main flex container -->
@@ -444,26 +444,7 @@
     <div class="main-content">
         <h1 class="page-title">My Dashboard</h1>
 
-        <div class="action-tiles">
-            {% for data in dashboard_data %}
-            {% if data.link %}
-            <a href="{{ data.link }}" style="text-decoration: none;">
-                {% endif %}
-                <div class="action-tile {{ data.class.lower() }}">
-                    <div class="tile-header">
-                        <div class="tile-icon {{ data.class.lower() }}">
-                            <i class="{{ data.image }}"></i>
-                        </div>
-                        <h3 class="tile-title">{{ data.title }}</h3>
-                    </div>
-                    <div class="tile-count">{{ data.count }}</div>
-                    <p class="tile-description">{{ data.description }}</p>
-                </div>
-                {% if data.link %}
-            </a>
-            {% endif %}
-            {% endfor %}
-        </div>
+        <div class="action-tiles" />
     </div>
 </div>
 
