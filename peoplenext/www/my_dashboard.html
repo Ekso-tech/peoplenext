@@ -8,30 +8,97 @@
         font-size: large;
         margin: 0;
         padding: 0;
+
+
     }
 
     .web-footer,
     .navbar-brand,
+    .navbar-nav,
     .navbar-collapse {
         display: none;
+        background: #182447;
+
     }
 
-    /* Sidebar Styles */
-    .sidebar {
-        position: fixed;
-        left: 0;
-        top: 0;
-        height: 100vh;
-        width: 280px;
+    .navbar-light {
+        border: 0px;
+    }
+
+    .container {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+
+    }
+
+    .container-fluid {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+
+    /* Dashboard Container */
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        width: 100vw;
+        /* Changed from 100% to 100vw */
+        margin: 0;
+        padding: 0;
+    }
+
+    .page-container {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Header for mobile */
+    .header-mobile {
+        display: none;
+        align-items: center;
+        padding: 1rem;
         background: #182447;
-        color: #fff;
-        z-index: 999;
-        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        color: white;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+    }
+
+    .header-mobile h4 {
+        color: white !important;
+        margin: 0;
+    }
+
+    .hamburger {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        margin-right: 1rem;
+        cursor: pointer;
+        color: white;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        flex: 1;
+        min-width: 250px;
+        max-width: 280px;
+        background: #182447;
+        color: white;
+        transition: transform 0.3s ease;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
     }
 
     .sidebar-header {
         padding: 20px;
         border-bottom: 1px solid #242f51;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
     }
 
     .sidebar-header h4 {
@@ -40,8 +107,16 @@
         font-size: 18px;
     }
 
-    .sidebar .nav-link,
-    .sidebar .nav-link:visited {
+    .close-sidebar {
+        display: none;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    .sidebar .nav-link {
         color: #b5b8c2;
         padding: 15px 20px;
         display: flex;
@@ -64,21 +139,26 @@
         text-align: center;
     }
 
-
-
-    /* Main Content Styles */
+    /* Main Content */
     .main-content {
-        padding: 20px 20px 20px 20px;
+        flex: 4;
+        padding: 1rem;
         min-height: 100vh;
+        overflow-x: hidden;
     }
 
     .page-title {
         color: #182447;
-        margin-bottom: 30px;
+        margin: 5px;
         font-size: 28px;
         font-weight: 600;
     }
 
+    .page-title.active {
+        display: block;
+    }
+
+    /* Action Tiles */
     .action-tiles {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -90,15 +170,20 @@
         background: white;
         border-radius: 12px;
         padding: 25px;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         transition: transform 0.3s, box-shadow 0.3s;
         cursor: pointer;
         border-left: 4px solid;
+        height: 200px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
 
     .action-tile:hover {
         transform: translateY(-5px);
-        box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
     }
 
     .action-tile.job-openings {
@@ -113,10 +198,15 @@
         border-left-color: #4CAF50;
     }
 
+    .action-tile.pending-offer-acceptance {
+        border-left-color: #9C27B0;
+    }
+
     .tile-header {
         display: flex;
         align-items: center;
         margin-bottom: 15px;
+        flex-shrink: 0;
     }
 
     .tile-icon {
@@ -143,6 +233,10 @@
         background: #4CAF50;
     }
 
+    .tile-icon.pending-offer-acceptance {
+        background: #9C27B0;
+    }
+
     .tile-title {
         font-size: 18px;
         font-weight: 600;
@@ -154,27 +248,159 @@
         font-size: 32px;
         font-weight: 700;
         color: #182447;
-        margin: 10px 0 5px 0;
+        margin: 10px 0;
+        text-align: center;
+        flex-grow: 1;
     }
 
     .tile-description {
         color: #666;
         font-size: 14px;
         margin: 0;
+        text-align: center;
+        flex-shrink: 0;
     }
 
+    .sidebar-overlay {
+        display: none;
+    }
+
+    /* Header for web/desktop */
+    .header-web {
+        display: block;
+        background: #182447;
+        color: white;
+        padding: 1.5rem 2rem;
+        margin: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-web h2 {
+        margin: 0 0 0.5rem 0;
+        font-size: 24px;
+        font-weight: 600;
+        color: white;
+
+    }
+
+    .header-subtitle {
+        margin: 0;
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+
+    /* Mobile styles */
     @media (max-width: 768px) {
+
+        .sidebar-header {
+            display: flex !important;
+        }
+
+        .header-mobile {
+            display: flex;
+        }
+
+        .header-web {
+            display: none !important;
+        }
+
+        .dashboard-container {
+            flex-direction: column;
+        }
+
+        .container,
+        .container-fluid,
+        .page-container {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            z-index: 1001;
+            transform: translateX(-100%);
+            flex: none;
+            min-width: unset;
+            max-width: unset;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .close-sidebar {
+            display: block;
+        }
+
+        .main-content {
+            margin-top: 70px;
+            padding: 0.5rem;
+            flex: none;
+        }
+
         .action-tiles {
             grid-template-columns: 1fr;
+            gap: 1rem;
         }
-        
-        .sidebar {
-            width: 100%;
+
+        .action-tile {
+            height: 180px;
         }
-        
-        .main-content {
-            padding: 20px;
-            margin-top: 20px;
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .page-title {
+            display: none !important;
+        }
+
+        .navbar-nav,
+        .navbar-collapse {
+            display: none !important;
+        }
+    }
+
+    /* Tablet styles */
+    @media (min-width: 769px) and (max-width: 1024px) {
+        .action-tiles {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .page-title {
+            display: block !important;
+            color: #182447;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+
+
+
+        .navbar-nav,
+        .navbar,
+        .navbar-collapse {
+            display: none !important;
+
         }
     }
 </style>
@@ -182,26 +408,47 @@
 {% endblock %}
 
 {% block page_content %}
-<!-- Sidebar -->
-<div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <h4>Welcome, {{ user_name }}</h4>
-    </div>
-    <ul class="nav nav-pills flex-column">
-        <li><a class="nav-link active" href="#"><i class="fas fa-home"></i>Home</a></li>
-        <li><a class="nav-link" href="#"><i class="fas fa-tasks"></i>My Actions</a></li>
-    </ul>
+
+<!-- Header with hamburger menu (mobile only) -->
+<div class="header-mobile">
+    <button class="hamburger" id="hamburger">
+        <i class="fas fa-bars"></i>
+    </button>
+    <h4>My Dashboard</h4>
 </div>
 
-<!-- Main Content -->
-<div class="main-content">
-    <h1 class="page-title">My Dashboard</h1>
-    
-    <div class="action-tiles">
-        {% for data in dashboard_data %}
+<div class="header-web">
+    <h2>Welcome back, {{ user_name }}</h2>
+</div>
+
+<!-- Main flex container -->
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4>Welcome, {{ user_name }}</h4>
+            <button class="close-sidebar" id="closeSidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <ul class="nav nav-pills flex-column">
+            <li><a class="nav-link active" href="#"><i class="fas fa-home"></i>Home</a></li>
+            <li><a class="nav-link" href="#"><i class="fas fa-tasks"></i>My Actions</a></li>
+            <li><a class="nav-link" href="/app/home"><i class="fas fa-bars"></i>Desk</a></li>
+            <li><a class="nav-link" href="/me"><i class="fas fa-person"></i>My Account</a></li>
+            <li><a class="nav-link" href="/?cmd=web_logout"><i class="fas fa-times"></i>Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1 class="page-title">My Dashboard</h1>
+
+        <div class="action-tiles">
+            {% for data in dashboard_data %}
             {% if data.link %}
             <a href="{{ data.link }}" style="text-decoration: none;">
-            {% endif %}
+                {% endif %}
                 <div class="action-tile {{ data.class.lower() }}">
                     <div class="tile-header">
                         <div class="tile-icon {{ data.class.lower() }}">
@@ -212,10 +459,14 @@
                     <div class="tile-count">{{ data.count }}</div>
                     <p class="tile-description">{{ data.description }}</p>
                 </div>
-            {% if data.link %}
+                {% if data.link %}
             </a>
             {% endif %}
-        {% endfor %}
+            {% endfor %}
+        </div>
     </div>
 </div>
+
+<!-- Overlay for mobile sidebar -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 {% endblock %}

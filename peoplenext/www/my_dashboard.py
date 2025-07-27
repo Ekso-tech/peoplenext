@@ -45,9 +45,9 @@ def get_dashboard_data():
         "class": "pending-interviews"
     },{
         "title": "Pending Offer Acceptance",
-        "count": 6,
+        "count": 10,
         "description": "Offers yet to be accepted by Clients",
-        "image": "fa-brands fa-web-awesome",
+        "image": "fas fa-headphones",
         "link": "/app/job-offer?status=Awaiting%20Response",
         "class": "pending-offer-acceptance"
-    }]
+    },]
