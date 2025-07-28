@@ -1,0 +1,269 @@
+/* Dashboard Specific Styles for PeopleNext */
+
+/* Workspace and Dashboard Container */
+.workspace,
+.workspace-manager {
+    background: #f8f9fa !important;
+    min-height: 100vh !important;
+}
+
+/* Dashboard Page Specific */
+.dashboard-page {
+    background: #f8f9fa !important;
+    padding: 0 !important;
+}
+
+/* Widget Grid Layout Enhancement */
+.dashboard-widget-box {
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+    margin-bottom: 25px !important;
+    transition: all 0.3s ease !important;
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+.dashboard-widget-box:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+/* Number Widget Styling */
+.number-widget {
+    padding: 25px !important;
+    text-align: center !important;
+    position: relative !important;
+}
+
+.number-widget .widget-head {
+    margin-bottom: 20px !important;
+}
+
+.number-widget .widget-title {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #2d3748 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+}
+
+.number-widget .number {
+    font-size: 48px !important;
+    font-weight: 700 !important;
+    color: #2d3748 !important;
+    line-height: 1 !important;
+    margin: 15px 0 !important;
+}
+
+.number-widget .text-muted {
+    font-size: 14px !important;
+    color: #718096 !important;
+    font-weight: 500 !important;
+}
+
+/* Color Scheme for Different Widgets */
+.number-widget:nth-child(4n+1) {
+    border-left: 4px solid #3182ce !important;
+}
+
+.number-widget:nth-child(4n+1)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3182ce, #63b3ed) !important;
+}
+
+.number-widget:nth-child(4n+2) {
+    border-left: 4px solid #ed8936 !important;
+}
+
+.number-widget:nth-child(4n+2)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ed8936, #fbb040) !important;
+}
+
+.number-widget:nth-child(4n+3) {
+    border-left: 4px solid #38a169 !important;
+}
+
+.number-widget:nth-child(4n+3)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #38a169, #68d391) !important;
+}
+
+.number-widget:nth-child(4n+4) {
+    border-left: 4px solid #805ad5 !important;
+}
+
+.number-widget:nth-child(4n+4)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #805ad5, #b794f6) !important;
+}
+
+/* Icon Backgrounds for Different Widget Types */
+.number-widget:nth-child(4n+1) .widget-control {
+    background: rgba(49, 130, 206, 0.1) !important;
+    color: #3182ce !important;
+}
+
+.number-widget:nth-child(4n+2) .widget-control {
+    background: rgba(237, 137, 54, 0.1) !important;
+    color: #ed8936 !important;
+}
+
+.number-widget:nth-child(4n+3) .widget-control {
+    background: rgba(56, 161, 105, 0.1) !important;
+    color: #38a169 !important;
+}
+
+.number-widget:nth-child(4n+4) .widget-control {
+    background: rgba(128, 90, 213, 0.1) !important;
+    color: #805ad5 !important;
+}
+
+/* Dashboard Grid */
+.dashboard .row {
+    margin: 0 !important;
+}
+
+.dashboard .col {
+    padding: 12px !important;
+}
+
+/* Widget Group Container */
+.widget-group-head {
+    background: transparent !important;
+    border: none !important;
+    padding: 20px 30px 0 30px !important;
+}
+
+.widget-group-head .widget-group-title {
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    color: #2d3748 !important;
+    margin: 0 !important;
+}
+
+/* Chart Widget Styling */
+.chart-widget {
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+    margin-bottom: 25px !important;
+    overflow: hidden !important;
+}
+
+.chart-widget .widget-head {
+    background: #f8f9fa !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 20px 25px !important;
+}
+
+.chart-widget .widget-body {
+    padding: 25px !important;
+}
+
+/* Custom Scrollbar */
+.widget-group::-webkit-scrollbar {
+    width: 6px;
+}
+
+.widget-group::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.widget-group::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 10px;
+}
+
+.widget-group::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+/* Loading Animation */
+.widget-loading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 120px !important;
+}
+
+.widget-loading::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid #e2e8f0;
+    border-top: 2px solid #4299e1;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Widget Refresh Button */
+.widget-control .refresh-widget {
+    opacity: 0 !important;
+    transition: all 0.3s ease !important;
+}
+
+.dashboard-widget-box:hover .widget-control .refresh-widget {
+    opacity: 1 !important;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .dashboard .col {
+        padding: 8px !important;
+    }
+    
+    .number-widget {
+        padding: 20px !important;
+    }
+    
+    .number-widget .number {
+        font-size: 36px !important;
+    }
+    
+    .widget-group-head {
+        padding: 15px 20px 0 20px !important;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .dashboard-widget-box {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        break-inside: avoid !important;
+    }
+    
+    .number-widget .number {
+        color: #000000 !important;
+    }
+}
