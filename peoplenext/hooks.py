@@ -25,7 +25,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/peoplenext/css/peoplenext.css"
+app_include_css = "/assets/peoplenext/css/peoplenext.css"
 # app_include_js = "/assets/peoplenext/js/peoplenext.js"
 
 # include js, css files in header of web template

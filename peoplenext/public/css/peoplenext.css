@@ -1,0 +1,500 @@
+body {
+    background-color: #f6f9f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+    font-size: 16px !important;
+}
+
+.main-section,
+#body {
+    font-size: 16px !important;
+}
+
+
+#page-desktop {
+    background: #f6f9f7 !important;
+}
+
+.navbar {
+    background-color: #374ea2 !important;
+}
+
+.navbar-home {
+    height: 40px !important;
+    width: auto !important;
+}
+
+.app-logo {
+    width: auto !important;
+    max-height: 44px;
+    /* filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.5)); */
+}
+
+/* .toolbar-user-fullname {
+	color: #58585a;
+} */
+.navbar-brand {
+    /* background: #fff; */
+    padding: 7px 8px;
+    height: 33px;
+    margin-top: 3px;
+    border-radius: 3px;
+    margin-right: 18px;
+    margin: auto !important;
+}
+
+.navbar-brand:hover {
+    background-color: #fff !important;
+}
+
+.navbar-default .navbar-brand:focus {
+    background: #fff !important;
+
+}
+
+.navbar .caret,
+.navbar .dropdown-toggle .hidden-xs {
+    color: #fff;
+}
+
+.navbar-default .navbar-nav>li>a:hover,
+.navbar-default .navbar-nav>li>a:focus {
+    color: #fff;
+}
+
+#navbar-breadcrumbs>li>a:hover:before,
+#navbar-breadcrumbs>li>a:focus:before,
+#navbar-breadcrumbs>li>a:active:before {
+    color: #fff !important;
+}
+
+/* .hidden-xs {
+	color: #58585a;
+} */
+
+
+.case-label {
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    color: #504e4e !important;
+    text-shadow: none !important;
+}
+
+.app-icon svg,
+.app-icon img {
+    width: 66px !important;
+    height: auto !important;
+}
+
+.nivarun-icon {
+    margin: 0px 0px 2px 5px;
+    background-color: white;
+    padding: 3px 2px 4px 0px;
+    width: 80px;
+    border-radius: 5px;
+}
+
+
+.fa-sitemap {
+    background-image: url("/files/files/trinity-logo.svg");
+    background-color: #f9f3f3 !important;
+    width: 58px !important;
+    height: 22px !important;
+}
+
+[data-name~="Trinity"]>div>i {
+    background-image: url(/assets/matrix/images/trinity_logo.png) !important;
+    background-color: #ffffff !important;
+    width: 58px !important;
+    height: 22px !important;
+}
+
+.fa-sitemap:before {
+    content: none;
+}
+
+.app-icon[title~="Trinity"] {
+    padding: 30px 8px 13px 8px !important;
+    border: 1px solid #c3b8b8 !important;
+    background-color: #ffffff !important;
+}
+
+
+.navbar-default .navbar-nav>li>a {
+    color: #fff !important;
+}
+
+#navbar-breadcrumbs>li>a:before {
+    content: ">";
+    color: #fff !important;
+    font-weight: 900 !important;
+}
+
+
+.primary-action {
+    background-color: #ef4129 !important;
+    border: 0px;
+}
+
+.primary-action .hidden-xs {
+    color: #fff !important;
+
+}
+
+a::before {
+    color: #fff !important;
+}
+
+#navbar-breadcrumbs a {
+    color: #fff !important;
+    margin-right: auto !important;
+}
+
+
+
+
+.page-title .title-text {
+    color: #374ea2;
+    text-transform: capitalize;
+    font-size: 20px;
+}
+
+.layout-side-section {
+    background-color: #eee;
+    /*padding-left: 0px;*/
+    padding-bottom: 10px;
+    padding: 10px;
+}
+
+.nav-pills>li.active>a,
+.nav-pills>li.active>a:hover,
+.nav-pills>li.active>a:focus {
+    color: #fff !important;
+    /* background-color: #d5d5d5; */
+    border-radius: 0;
+
+}
+
+.module-body .section-head {
+    background-color: #f3f3f3;
+    color: #58595b;
+    padding: 8px 8px;
+    margin-bottom: 0;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+}
+
+.section-body {
+    padding: 8px;
+    border: 1px solid #f3f3f3;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    padding: 0px;
+    display: inline-block;
+    width: 100%;
+    background-color: #fff;
+    box-shadow: 0 2px 10px 0 rgba(0, 0, 0, .05);
+}
+
+.module-section-column {
+    padding: 16px 30px 16px 30px;
+}
+
+.module-section {
+    border-bottom: 1px solid #eee;
+}
+
+.open-notification {
+    float: right;
+}
+
+.section-body>div {
+    padding: 6px 10px;
+    min-height: auto !important;
+    margin-top: 0 !important;
+    font-size: 16px;
+}
+
+.menu-btn-group .dropdown-toggle,
+.btn-modal-close {
+    background-color: #ef4129 !important;
+    border: 0;
+
+}
+
+.btn-primary {
+    border: 0;
+}
+
+
+
+.menu-btn-group:hover .dropdown-toggle:hover,
+.btn-secondary:hover,
+.btn-primary:hover,
+.btn-modal-close:hover {
+    /* background-color:#ffffff  !important;
+	border: 0;
+	color: #ef4129;
+	border: 1px solid #ef4129; */
+
+}
+
+.btn-modal-close .hidden-xs {
+    color: #fff;
+}
+
+.menu-btn-group .dropdown-toggle .hidden-xs,
+.menu-btn-group .dropdown-toggle .caret,
+.btn-primary .hidden-xs,
+.btn-secondary .hidden-xs,
+.btn-modal-close {
+    color: #fff !important;
+}
+
+.page-form,
+.list-item--head,
+.list-item:hover {
+    background-color: #ffffff;
+}
+
+.form-group input,
+.form-group select {
+    border-color: #737373 !important;
+    /* color: #36414c !important; */
+}
+
+.new-filter {
+    /* background-color: #58585a !important; */
+    color: #fff !important;
+}
+
+.form-inner-toolbar .btn {
+    color: #ffffff;
+    background-color: #ffffff;
+}
+
+.btn-xs {
+    color: #fff;
+    background-color: #eee;
+    margin-right: 8px;
+}
+
+.navbar-new-comments-true {
+    background-color: #edff59;
+    color: #737373;
+
+}
+
+.page-title h1 {
+    padding-left: 0px !important;
+}
+
+.navbar-default .navbar-nav>.open>a,
+.navbar-default .navbar-nav>.open>a:hover,
+.navbar-default .navbar-nav>.open>a:focus {
+    background-color: #ffac73;
+}
+
+
+.page-head h1 {
+    margin-top: 14px;
+
+}
+
+/** .page-head{
+	height: 50px;
+}
+.page-head .page-actions{
+	padding-top: 10px;
+}**/
+.form-inner-toolbar .btn-xs {
+    /* background-color: #58585a !important; */
+    color: #fff !important;
+
+}
+
+#navbar-search {
+    background-color: #fff;
+}
+
+.avatar-small .standard-image {
+    /* background-color: #5f5f5f !important; */
+    border-radius: 30px;
+    border: 0px;
+}
+
+.module-section:nth-child(even) {
+    background-color: transparent;
+
+}
+
+a:hover {
+    color: #686868 !important;
+    text-decoration: none !important;
+}
+
+.list-headers .list-item__content {
+    color: #5f5f5f !important;
+}
+
+#navbar-breadcrumbs>li>a:hover {
+    color: #000000 !important;
+}
+
+input[type="checkbox"]:before {
+    background-color: transparent;
+
+}
+
+input[type="checkbox"]:checked:before {
+    font-size: 16px;
+    color: #000;
+}
+
+.print-format-builder-field-placeholder .field-label {
+    background-color: #ced5dc;
+    color: #5f5f5f;
+}
+
+.print-format-builder-section-head .btn-xs {
+    background-color: #f0f4f7;
+
+}
+
+.tooltip-wrap {
+    position: relative;
+}
+
+.tooltip-wrap .tooltip-content {
+
+    display: none;
+    position: absolute;
+    z-index: 1;
+    bottom: -52%;
+    left: 67%;
+    right: 2%;
+    background-color: #e6e6e6;
+    padding: 0px 10px;
+    width: 122px;
+    border-style: solid;
+    border-color: black;
+
+}
+
+.tooltip-content p {
+    margin: 5px 0 !important;
+}
+
+.tooltip-wrap:hover .tooltip-content {
+    display: block;
+}
+
+/* .layout-side-section .module-sidebar-nav{
+	margin-top: 0px;
+} */
+
+.nav>li>a:hover,
+.nav>li>a:focus {
+    color: #000000 !important;
+    background-color: #ffffff;
+    border-radius: 0;
+}
+
+.nav>li>a {
+    position: relative;
+    display: block;
+    padding: 10px 15px;
+    font-weight: normal;
+    font-size: 14px;
+
+}
+
+.module-body .section-head {
+    color: #374ea2;
+}
+
+.section-body>div {
+    font-size: 18px;
+}
+
+.nav-stacked>li+li {
+    margin-top: 0px;
+}
+
+a:hover {
+    /* color: #d5d5d5; */
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0px 4px 10px rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    transition: all 0.2s ease-in-out;
+    border-radius: 6px;
+}
+
+.layout-side-section .nav li a {
+    margin-left: -14px;
+}
+
+#navbar-breadcrumbs {
+    margin-left: auto !important;
+}
+
+
+.nav-item.dropdown.dropdown-notifications.dropdown-mobile {
+    display: none !important;
+}
+
+.vertical-bar.d-none.d-sm-block {
+    display: none !important;
+}
+
+.nav-item.dropdown-help {
+    display: none !important;
+}
+
+
+@media (max-width: 991px) {
+    .nivarun-logo {
+        display: none !important;
+    }
+}
+
+
+@media (max-width:768px) {
+    .app-icon[title~="Trinity"] {
+        padding: 10px !important;
+        border: 1px solid #c3b8b8 !important;
+        background-color: #ffffff !important;
+    }
+
+    [data-name~="Trinity"]>div>i {
+        background-image: url(/assets/trinity/images/trinity_logo.png) !important;
+        background-color: #ffffff !important;
+        width: 38px !important;
+        height: 23px !important;
+        background-size: 38px 16px;
+        background-repeat: no-repeat;
+        background-position: bottom;
+    }
+}
+
+/* Number Card Title Styling */
+.number-widget-box .widget-head .widget-title {
+    color: #29CD42 !important;
+    font-weight: 600;
+}
+
+.ce-block__content {
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04), 0 0.5px 1.5px rgba(0, 0, 0, 0.04);
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    transition: box-shadow 0.2s, border 0.2s;
+    border: 1px solid #f3f4f6;
+    text-decoration: none;
+}
+
+.ce-block__content:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-color: #e5e7eb;
+}
