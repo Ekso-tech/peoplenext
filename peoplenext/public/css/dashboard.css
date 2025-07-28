@@ -13,6 +13,73 @@
     padding: 0 !important;
 }
 
+/* Hide List View Sidebar - Filter Panel */
+.page-container .layout-side-section,
+.page-container .col-lg-2.layout-side-section,
+.page-container .layout-side-section-wrapper,
+.list-sidebar {
+    display: none !important;
+}
+
+/* Additional sidebar selectors for comprehensive hiding */
+.page-container .col-lg-2:has(.filter-area),
+.page-container .col-lg-2:has(.list-filter),
+.page-container .col-lg-2:has(.standard-filter),
+.page-container .col-lg-2:has(.tag-filters),
+.page-container [class*="layout-side"],
+.page-container .filter-section,
+.page-container .list-filter-area,
+.page-container .clearfix:has(.standard-filter),
+div[class*="col-lg-2"][class*="layout-side"] {
+    display: none !important;
+}
+
+/* Hide specific filter elements */
+.filter-area,
+.list-filter,
+.standard-filter-section,
+.tag-filters-area,
+.filter-selector,
+.filter-popover {
+    display: none !important;
+}
+
+/* Expand main content area when sidebar is hidden */
+.page-container .layout-main-section {
+    width: 100% !important;
+    flex: 1 !important;
+    max-width: none !important;
+}
+
+.page-container .layout-main-section-wrapper {
+    margin-left: 0 !important;
+    width: 100% !important;
+}
+
+/* Adjust grid layout for list view without sidebar */
+.page-container .row .col-lg-10 {
+    width: 100% !important;
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+/* Ensure main content takes full width */
+.page-container .row .col-lg-10.layout-main-section,
+.page-container .layout-main-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-basis: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 15px !important;
+}
+
+/* Fix container responsiveness */
+.page-container .container-fluid,
+.page-container .container {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+}
+
 /* Widget Grid Layout Enhancement */
 .dashboard-widget-box {
     background: #ffffff !important;

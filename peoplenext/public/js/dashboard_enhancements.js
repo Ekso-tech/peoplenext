@@ -11,6 +11,18 @@ frappe.ready(function() {
         if (frappe.get_route()[0] === 'desk') {
             setTimeout(initializeDashboardEnhancements, 500);
         }
+        
+        // Also handle list views
+        if (frappe.get_route()[0] === 'List') {
+            setTimeout(hideListViewSidebar, 500);
+        }
+    });
+    
+    // Handle list views that load directly
+    $(document).ready(function() {
+        if (window.location.pathname.includes('/List/') || frappe.get_route()[0] === 'List') {
+            setTimeout(hideListViewSidebar, 500);
+        }
     });
 });
 
@@ -33,6 +45,59 @@ function initializeDashboardEnhancements() {
     
     // Setup refresh functionality
     setupRefreshFunctionality();
+    
+    // Hide list view sidebar if we're on a list view
+    hideListViewSidebar();
+}
+
+function hideListViewSidebar() {
+    // Multiple selectors to catch different variations of the sidebar
+    const sidebarSelectors = [
+        '.layout-side-section',
+        '.col-lg-2.layout-side-section',
+        '.layout-side-section-wrapper',
+        '.list-sidebar',
+        '.page-container .col-lg-2',
+        '[class*="layout-side"]',
+        '.filter-section',
+        '.list-filter-area'
+    ];
+    
+    sidebarSelectors.forEach(selector => {
+        $(selector).each(function() {
+            const $element = $(this);
+            // Check if this looks like a sidebar/filter element
+            if ($element.find('.filter-area, .list-filter, .tag-filters, .standard-filter').length > 0 ||
+                $element.hasClass('layout-side-section') ||
+                $element.hasClass('list-sidebar') ||
+                ($element.hasClass('col-lg-2') && $element.parent().find('.col-lg-10').length > 0)) {
+                
+                $element.hide();
+                
+                // Adjust the main content area
+                const $mainSection = $element.siblings('.layout-main-section, .col-lg-10, [class*="col-lg-10"]');
+                if ($mainSection.length) {
+                    $mainSection.css({
+                        'width': '100%',
+                        'max-width': '100%',
+                        'flex': '1',
+                        'margin-left': '0'
+                    });
+                    
+                    // Also update parent container
+                    $mainSection.parent().css({
+                        'width': '100%',
+                        'max-width': '100%'
+                    });
+                }
+            }
+        });
+    });
+    
+    // Force layout recalculation
+    setTimeout(() => {
+        $(window).trigger('resize');
+    }, 100);
 }
 
 function addWelcomeMessage() {
