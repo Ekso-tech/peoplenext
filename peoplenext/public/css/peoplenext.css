@@ -40,6 +40,7 @@ body {
     border-radius: 3px;
     margin-right: 18px;
     margin: auto !important;
+    background: white !important;
 }
 
 .navbar-brand:hover {
@@ -497,4 +498,8 @@ a:hover {
 .ce-block__content:hover {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.08);
     border-color: #e5e7eb;
+}
+
+#edit_filter, #sd_show_tags, #sd_save_filter{
+    color: white !important;
 }
