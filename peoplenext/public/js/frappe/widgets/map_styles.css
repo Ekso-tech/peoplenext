@@ -1,0 +1,21 @@
+body html
+{
+    font-family: Helvetica, Arial, sans-serif;
+    margin: 0;
+    width : 500px;
+    height : 500px;
+}
+
+#container
+{
+    /* width : 800px; */
+    /* height : 533px; */
+    width: 500px;
+    height:500px;
+    padding: 0;
+}
+.map-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
