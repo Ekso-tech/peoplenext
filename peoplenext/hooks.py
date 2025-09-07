@@ -90,6 +90,9 @@ app_include_js = [
 
 # before_install = "peoplenext.install.before_install"
 # after_install = "peoplenext.install.after_install"
+after_install = "peoplenext.install.after_install"
+before_migrate = "peoplenext.install.before_migrate"
+
 
 # Uninstallation
 # ------------

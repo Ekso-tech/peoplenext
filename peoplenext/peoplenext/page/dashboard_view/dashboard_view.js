@@ -82,7 +82,7 @@ function hide_topbar(wrapper, dashboard) {
 }
 
 async function render_navbar(wrapper, dashboard) {
-	await $('head').append( $('<link rel="stylesheet" type="text/css" />').attr('href', '/assets/fpatch/js/frappe/widgets/dashboard_styles.css') );
+	await $('head').append( $('<link rel="stylesheet" type="text/css" />').attr('href', '/assets/peoplenext/js/frappe/widgets/dashboard_styles.css') );
 	$('.page-content').css({
 		'display': 'flex',
 		'align-content' : 'flex-start',
@@ -295,7 +295,6 @@ class Dashboard {
 		return this.get_permitted_items(
 			"frappe.desk.doctype.dashboard.dashboard.get_permitted_charts"
 		).then((charts) => {
-			debugger
 			if (!charts.length) {
 				frappe.msgprint(
 					__("No Permitted Charts on this Dashboard"),
