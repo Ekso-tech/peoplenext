@@ -137,13 +137,16 @@ app_include_css = "/assets/peoplenext/css/peoplenext.css"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Job Offer": {
+		"on_update": [
+            "peoplenext.docevents.job_offer.on_update",
+        ],
+        "on_update_after_submit": [
+            "peoplenext.docevents.job_offer.on_update",
+        ],
+	}
+}
 
 # Scheduled Tasks
 # ---------------
