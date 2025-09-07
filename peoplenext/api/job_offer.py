@@ -2,7 +2,7 @@ import frappe
 from frappe.www.printview import get_html_and_style
 from peoplenext.api.print_format import validate_hash
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_job_offer(offer_id):
 	doc = frappe.get_all("Job Offer Acceptance", filters={"job_offer": offer_id}, fields=["*"])
 	if doc:
