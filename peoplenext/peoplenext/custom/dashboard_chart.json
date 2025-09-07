@@ -1,0 +1,32 @@
+{
+ "custom_fields": [],
+ "custom_perms": [],
+ "doctype": "Dashboard Chart",
+ "links": [],
+ "property_setters": [
+  {
+   "_assign": null,
+   "_comments": null,
+   "_liked_by": null,
+   "_user_tags": null,
+   "creation": "2025-09-07 19:03:14.878428",
+   "default_value": null,
+   "doc_type": "Dashboard Chart",
+   "docstatus": 0,
+   "doctype_or_field": "DocField",
+   "field_name": "type",
+   "idx": 0,    
+   "is_system_generated": 0,
+   "modified": "2025-09-07 19:03:14.878428",
+   "modified_by": "Administrator",
+   "module": null,
+   "name": "Dashboard Chart-type-options",
+   "owner": "Administrator",
+   "property": "options",
+   "property_type": "Text",
+   "row_name": null,
+   "value": "Line\nBar\nPercentage\nPie\nDonut\nHeatmap\nTable"
+  }
+ ],
+ "sync_on_migrate": 1
+}
