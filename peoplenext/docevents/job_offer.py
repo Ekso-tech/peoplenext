@@ -12,7 +12,6 @@ def on_update(doc, method):
 			frappe.get_doc({
 				"doctype": "Job Offer Acceptance",
 				"job_offer": doc.name,
-				"status": "Awaiting Response",
 				"offer_details": html.get("html")
 			}).insert(True)
 		else:
