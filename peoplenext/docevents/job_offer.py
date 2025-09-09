@@ -8,7 +8,7 @@ def on_update(doc, method):
 	if doc.status == "Awaiting Response":
 		job_offer_acceptance = frappe.db.get_value("Job Offer Acceptance", {"job_offer": doc.name})
 		if not job_offer_acceptance:
-			html = get_html_and_style(doc="Job Offer", name=doc.job_offer, print_format="Job Offer")
+			html = get_html_and_style(doc="Job Offer", name=doc.name, print_format="Job Offer")
 			frappe.get_doc({
 				"doctype": "Job Offer Acceptance",
 				"job_offer": doc.name,
@@ -17,7 +17,7 @@ def on_update(doc, method):
 			}).insert(True)
 		else:
 			doc = frappe.get_doc("Job Offer Acceptance", job_offer_acceptance)
-			html = get_html_and_style(doc="Job Offer", name=doc.job_offer, print_format="Job Offer")
+			html = get_html_and_style(doc="Job Offer", name=doc.name, print_format="Job Offer")
 			doc.offer_details = html.get("html")
 			doc.save(True)
 		token = generate_otp(doc)
