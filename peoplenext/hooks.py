@@ -9,6 +9,11 @@ app_license = "mit"
 # ------------------
 
 # required_apps = []
+fixtures = [
+    {
+        "doctype": "Workflow"
+    }
+]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -25,8 +30,14 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/peoplenext/css/peoplenext.css"
+#app_include_css = "/assets/peoplenext/css/peoplenext.css"
 # app_include_js = "/assets/peoplenext/js/peoplenext.js"
+app_include_css = [
+    "/assets/peoplenext/css/custom_style.css"
+]
+app_include_js = [
+    "/assets/peoplenext/js/widget_color.js"
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/peoplenext/css/peoplenext.css"
