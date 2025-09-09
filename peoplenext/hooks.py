@@ -30,13 +30,14 @@ fixtures = [
 # ------------------
 
 # include js, css files in header of desk.html
-#app_include_css = "/assets/peoplenext/css/peoplenext.css"
-# app_include_js = "/assets/peoplenext/js/peoplenext.js"
+
 app_include_css = [
-    "/assets/peoplenext/css/custom_style.css"
+	"/assets/peoplenext/js/lib/leaflet_fullscreen/leaflet.fullscreen.css",
 ]
+
 app_include_js = [
-    "/assets/peoplenext/js/widget_color.js"
+	"/assets/peoplenext/js/lib/leaflet_fullscreen/Leaflet.fullscreen.min.js",
+	"peoplenext.bundle.js",
 ]
 
 # include js, css files in header of web template
@@ -95,6 +96,9 @@ app_include_js = [
 
 # before_install = "peoplenext.install.before_install"
 # after_install = "peoplenext.install.after_install"
+after_install = "peoplenext.install.after_install"
+before_migrate = "peoplenext.install.before_migrate"
+
 
 # Uninstallation
 # ------------
@@ -148,13 +152,16 @@ app_include_js = [
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Job Offer": {
+		"on_update": [
+            "peoplenext.docevents.job_offer.on_update",
+        ],
+        "on_update_after_submit": [
+            "peoplenext.docevents.job_offer.on_update",
+        ],
+	}
+}
 
 # Scheduled Tasks
 # ---------------

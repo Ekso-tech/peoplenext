@@ -1,0 +1,24 @@
+.dashboard-navbar-items {
+    display: flex;
+    padding: 0;    
+    align-items: center;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: left;
+}
+
+.dashboard-navbar-items a{
+    padding: 0.5rem;
+    width: 100%;
+}
+
+.dashboard-navbar-items:hover {
+    background-color: rgb(243, 243, 243);    
+}
+
+.dashboard-navbar-items:hover a{
+    color: black;
+}
