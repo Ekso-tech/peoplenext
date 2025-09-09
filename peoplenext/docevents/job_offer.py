@@ -20,11 +20,11 @@ def on_update(doc, method):
 			doc.offer_details = html.get("html")
 			doc.save(True)
 		token = generate_otp(doc)
-		frappe.sendmail(
-			recipients=doc.email,
-			subject="OTP for Job Offer",
-			message=f"Your OTP for Job Offer is {token}",
-		)
+		# frappe.sendmail(
+		# 	recipients=doc.email,
+		# 	subject="OTP for Job Offer",
+		# 	message=f"Your OTP for Job Offer is {token}",
+		# )
 
 def generate_otp(doc):
 	if not frappe.db.get_value("OTP Request", {"ref_doctype": doc.doctype, "ref_docname": doc.name}):
