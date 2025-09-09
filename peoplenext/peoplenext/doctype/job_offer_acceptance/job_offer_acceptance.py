@@ -7,10 +7,13 @@ from frappe.model.document import Document
 
 class JobOfferAcceptance(Document):
 	def validate(self):
+		if not self.status:
+			return
 		if not self.otp:
 			frappe.throw("Please enter the OTP shared to your mail")
 		else:
 			self.validate_otp()
+			
 	def on_update(self):
 		if self.has_value_changed("status") and self.status:
 			job_offer = frappe.get_doc("Job Offer", self.job_offer)
