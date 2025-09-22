@@ -27,14 +27,13 @@
    "fieldname": "skill_map",
    "fieldtype": "Table",
    "label": "Skill Map",
-   "options": "Department Skill",
-   "reqd": 1
+   "options": "Department Skill"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-21 12:40:28.612576",
+ "modified": "2025-09-21 20:13:18.040091",
  "modified_by": "Administrator",
  "module": "peoplenext",
  "name": "Department Skill Map",
