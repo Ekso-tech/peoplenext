@@ -160,7 +160,17 @@ doc_events = {
         "on_update_after_submit": [
             "peoplenext.docevents.job_offer.on_update",
         ],
-	}
+	},
+    "Appraisal": {
+        "before_save": [
+            "peoplenext.docevents.appraisal.before_save"
+        ]
+    },
+    "Employee": {
+        "on_update": [
+            "peoplenext.docevents.employee.on_update"
+        ]
+    }
 }
 
 # Scheduled Tasks
