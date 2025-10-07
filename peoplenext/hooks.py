@@ -170,6 +170,11 @@ doc_events = {
         "on_update": [
             "peoplenext.docevents.employee.on_update"
         ]
+    },
+    "Attendance": {
+        "before_save": [
+            "peoplenext.docevents.attendance.before_save"
+        ]
     }
 }
 
