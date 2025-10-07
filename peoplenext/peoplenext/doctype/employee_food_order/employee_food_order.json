@@ -7,11 +7,14 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_8ki0",
-  "amended_from",
   "employee",
   "date",
+  "column_break_rjks",
+  "status",
+  "section_break_csbe",
   "food_order_detail",
-  "details"
+  "details",
+  "amended_from"
  ],
  "fields": [
   {
@@ -55,13 +58,27 @@
    "label": "Food Order Detail",
    "options": "Food Order Detail",
    "reqd": 1
+  },
+  {
+   "fieldname": "column_break_rjks",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nAvailed\nNot Availed"
+  },
+  {
+   "fieldname": "section_break_csbe",
+   "fieldtype": "Section Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-09-21 13:42:25.433799",
+ "modified": "2025-10-08 00:10:03.492847",
  "modified_by": "Administrator",
  "module": "peoplenext",
  "name": "Employee Food Order",

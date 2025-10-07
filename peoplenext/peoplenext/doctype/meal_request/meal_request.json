@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "allow_copy": 1,
+ "creation": "2025-10-07 19:27:39.417310",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee_id",
+  "fetch_meal_details",
+  "column_break_vmos",
+  "status",
+  "section_break_fmcs",
+  "items",
+  "section_break_edwd",
+  "submit_request"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fetch_meal_details",
+   "fieldtype": "Button",
+   "label": "Fetch Meal Details"
+  },
+  {
+   "fieldname": "section_break_fmcs",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Meal Request Item"
+  },
+  {
+   "fieldname": "section_break_edwd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.status == \"Pending\" ",
+   "fieldname": "submit_request",
+   "fieldtype": "Button",
+   "label": "Submit Request"
+  },
+  {
+   "fieldname": "column_break_vmos",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "hide_toolbar": 1,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-10-07 21:07:15.338753",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Meal Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
