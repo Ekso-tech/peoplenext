@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-07 19:27:49.978875",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "canteen_settings_section",
+  "subsidized_food_threshold_hours"
+ ],
+ "fields": [
+  {
+   "fieldname": "canteen_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Canteen Settings"
+  },
+  {
+   "fieldname": "subsidized_food_threshold_hours",
+   "fieldtype": "Int",
+   "label": "Subsidized Food Booking threshold in Hours"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-10-07 19:30:18.310054",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Configuration",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
