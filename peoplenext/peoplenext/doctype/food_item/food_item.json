@@ -8,6 +8,7 @@
  "field_order": [
   "details_section",
   "food_item_name",
+  "type",
   "description"
  ],
  "fields": [
@@ -28,12 +29,19 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Subsidized\nNon Subsidized",
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-21 13:44:31.068223",
+ "modified": "2025-10-07 19:45:31.710497",
  "modified_by": "Administrator",
  "module": "peoplenext",
  "name": "Food Item",
