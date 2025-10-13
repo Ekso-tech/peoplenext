@@ -29,44 +29,44 @@ CUSTOM_FIELDS = {
 		}
 
 	],
-	"Dashboard Chart": [
-		{
-			"fieldname": "show_filters_on_chart",
-			"fieldtype": "Check",
-			"insert_after": "type",
-			"label": "Show Filters on Chart"
-		},
-		{
-			"fieldname": "table_formatter_section",
-			"fieldtype": "Section Break",
-			"insert_after": "show_filters_on_chart",
-			"label": "Formatters",
-			"depends_on": 'eval:doc.type==="Table"',
-		},
-		{
-			"fieldname": "table_formatter",
-			"fieldtype": "Table",
-			"insert_after": "table_formatter_section",
-			"label": "Formatters",
-			"options": "Dashboard Chart Table Formatter",
-			"depends_on": 'eval:doc.type==="Table"',
-		},
-		{
-			"fieldname": "after_render_script",
-			"fieldtype": "Code",
-			"insert_after": "table_formatter",
-			"label": "After Render Script",
-			"depends_on": 'eval:doc.type==="Table"',
-			"description": """
-					This script will be called after the table is rendered,
-					this is useful for adding custom actions to the table<br>
-					will be called with the following arguments:<br>
-					(me) => {
-						me.chart_doc.after_render_script
-					}
-			""",
-		},
-	],
+	# "Dashboard Chart": [
+	# 	{
+	# 		"fieldname": "show_filters_on_chart",
+	# 		"fieldtype": "Check",
+	# 		"insert_after": "type",
+	# 		"label": "Show Filters on Chart"
+	# 	},
+	# 	{
+	# 		"fieldname": "table_formatter_section",
+	# 		"fieldtype": "Section Break",
+	# 		"insert_after": "show_filters_on_chart",
+	# 		"label": "Formatters",
+	# 		"depends_on": 'eval:doc.type==="Table"',
+	# 	},
+	# 	{
+	# 		"fieldname": "table_formatter",
+	# 		"fieldtype": "Table",
+	# 		"insert_after": "table_formatter_section",
+	# 		"label": "Formatters",
+	# 		"options": "Dashboard Chart Table Formatter",
+	# 		"depends_on": 'eval:doc.type==="Table"',
+	# 	},
+	# 	{
+	# 		"fieldname": "after_render_script",
+	# 		"fieldtype": "Code",
+	# 		"insert_after": "table_formatter",
+	# 		"label": "After Render Script",
+	# 		"depends_on": 'eval:doc.type==="Table"',
+	# 		"description": """
+	# 				This script will be called after the table is rendered,
+	# 				this is useful for adding custom actions to the table<br>
+	# 				will be called with the following arguments:<br>
+	# 				(me) => {
+	# 					me.chart_doc.after_render_script
+	# 				}
+	# 		""",
+	# 	},
+	# ],
 	"Number Card": [
 		{
 			"fieldname": "show_svg_image",
