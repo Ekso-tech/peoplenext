@@ -11,4 +11,4 @@ def before_save(doc, method):
             diff = doc.out_time - shift_outime
             if diff.total_seconds() > 30 * 60:
                 print(f"Overtime: {str(diff)}")
-                doc.custom_overtime_hours = str(diff)
+                doc.custom_overtime_hours = diff
