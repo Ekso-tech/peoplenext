@@ -1,0 +1,330 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:TC-{####}",
+ "creation": "2025-11-05 04:50:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "amended_from",
+  "period_start_date",
+  "period_end_date",
+  "plan_owner",
+  "owner_department",
+  "workflow_state",
+  "sb_need_section",
+  "training_needs",
+  "sb_plan_section",
+  "monthly_plan",
+  "resource_section",
+  "resource_notes",
+  "communication_date",
+  "communication_notes",
+  "participants",
+  "execution_section",
+  "execution_completion_date",
+  "execution_summary",
+  "feedback_section",
+  "feedback_deadline",
+  "feedback_summary",
+  "effectiveness_section",
+  "effectiveness_review_deadline",
+  "effectiveness_summary",
+  "effectiveness_evaluations",
+  "mis_section",
+  "mis_generated_on",
+  "mis_notes",
+  "column_break_mis",
+  "planned_sessions",
+  "conducted_sessions",
+  "total_participants",
+  "total_man_hours_planned",
+  "total_man_hours_actual",
+  "average_feedback_score",
+  "average_effectiveness_score",
+  "need_fulfillment_percentage"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_standard_filter": 1,
+   "label": "Training Cycle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Training Cycle",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "period_start_date",
+   "fieldtype": "Date",
+   "label": "Period Start Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_end_date",
+   "fieldtype": "Date",
+   "label": "Period End Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "plan_owner",
+   "fieldtype": "Link",
+   "label": "Plan Owner",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "owner_department",
+   "fieldtype": "Link",
+   "label": "Owning Department",
+   "options": "Department"
+  },
+  {
+   "default": "Need Identification",
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "Workflow State",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "label": "Training Need Identification",
+   "fieldname": "sb_need_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "training_needs",
+   "fieldtype": "Table",
+   "label": "Training Needs",
+   "options": "Training Need Item"
+  },
+  {
+   "collapsible": 1,
+   "label": "Monthly Plan Preparation",
+   "fieldname": "sb_plan_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "monthly_plan",
+   "fieldtype": "Table",
+   "label": "Monthly Plan",
+   "options": "Training Plan Item"
+  },
+  {
+   "collapsible": 1,
+   "label": "Resource & Communication",
+   "fieldname": "resource_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "resource_notes",
+   "fieldtype": "Small Text",
+   "label": "Resource Notes"
+  },
+  {
+   "fieldname": "communication_date",
+   "fieldtype": "Date",
+   "label": "Communication Date"
+  },
+  {
+   "fieldname": "communication_notes",
+   "fieldtype": "Small Text",
+   "label": "Communication Notes"
+  },
+  {
+   "fieldname": "participants",
+   "fieldtype": "Table",
+   "label": "Participants",
+   "options": "Training Participant"
+  },
+  {
+   "collapsible": 1,
+   "label": "Training Execution",
+   "fieldname": "execution_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "execution_completion_date",
+   "fieldtype": "Date",
+   "label": "Execution Completion Date"
+  },
+  {
+   "fieldname": "execution_summary",
+   "fieldtype": "Small Text",
+   "label": "Execution Summary"
+  },
+  {
+   "collapsible": 1,
+   "label": "Training Feedback",
+   "fieldname": "feedback_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "feedback_deadline",
+   "fieldtype": "Date",
+   "label": "Feedback Deadline"
+  },
+  {
+   "fieldname": "feedback_summary",
+   "fieldtype": "Small Text",
+   "label": "Feedback Summary"
+  },
+  {
+   "collapsible": 1,
+   "label": "Effectiveness Evaluation",
+   "fieldname": "effectiveness_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "effectiveness_review_deadline",
+   "fieldtype": "Date",
+   "label": "Effectiveness Review Deadline"
+  },
+  {
+   "fieldname": "effectiveness_summary",
+   "fieldtype": "Small Text",
+   "label": "Effectiveness Summary"
+  },
+  {
+   "fieldname": "effectiveness_evaluations",
+   "fieldtype": "Table",
+   "label": "Effectiveness Evaluations",
+   "options": "Training Effectiveness Evaluation"
+  },
+  {
+   "collapsible": 1,
+   "label": "MIS & Outcomes",
+   "fieldname": "mis_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "mis_generated_on",
+   "fieldtype": "Date",
+   "label": "MIS Generated On"
+  },
+  {
+   "fieldname": "mis_notes",
+   "fieldtype": "Small Text",
+   "label": "MIS Notes"
+  },
+  {
+   "fieldname": "column_break_mis",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "planned_sessions",
+   "fieldtype": "Int",
+   "label": "Planned Sessions",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "conducted_sessions",
+   "fieldtype": "Int",
+   "label": "Conducted Sessions",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_participants",
+   "fieldtype": "Int",
+   "label": "Total Participants",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_man_hours_planned",
+   "fieldtype": "Float",
+   "label": "Total Planned Man Hours",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_man_hours_actual",
+   "fieldtype": "Float",
+   "label": "Total Actual Man Hours",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "average_feedback_score",
+   "fieldtype": "Float",
+   "label": "Average Feedback Score",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "average_effectiveness_score",
+   "fieldtype": "Float",
+   "label": "Average Effectiveness Score",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_fulfillment_percentage",
+   "fieldtype": "Float",
+   "label": "Need Fulfillment (%)",
+   "precision": "2",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-11-05 04:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Cycle",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  }
+ ],
+ "quick_entry": 1,
+ "track_changes": 1
+}

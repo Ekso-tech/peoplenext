@@ -1,0 +1,172 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-11-05 04:50:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "session_title",
+  "training_topic",
+  "need_reference",
+  "column_break_plan_1",
+  "trainer_type",
+  "trainer",
+  "trainer_contact",
+  "planned_date",
+  "planned_duration_hours",
+  "delivery_mode",
+  "location",
+  "estimated_cost",
+  "expected_participants",
+  "column_break_plan_2",
+  "approval_status",
+  "approval_date",
+  "approval_notes",
+  "status",
+  "actual_date",
+  "actual_duration_hours",
+  "actual_cost",
+  "actual_participants"
+ ],
+ "fields": [
+  {
+   "fieldname": "session_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Session Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "training_topic",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Training Topic"
+  },
+  {
+   "fieldname": "need_reference",
+   "fieldtype": "Data",
+   "label": "Need Reference"
+  },
+  {
+   "fieldname": "column_break_plan_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Internal",
+   "fieldname": "trainer_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Trainer Type",
+   "options": "\nInternal\nExternal"
+  },
+  {
+   "fieldname": "trainer",
+   "fieldtype": "Data",
+   "label": "Trainer"
+  },
+  {
+   "fieldname": "trainer_contact",
+   "fieldtype": "Data",
+   "label": "Trainer Contact"
+  },
+  {
+   "fieldname": "planned_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Planned Date"
+  },
+  {
+   "fieldname": "planned_duration_hours",
+   "fieldtype": "Float",
+   "label": "Planned Duration (Hours)",
+   "precision": "2"
+  },
+  {
+   "default": "Classroom",
+   "fieldname": "delivery_mode",
+   "fieldtype": "Select",
+   "label": "Delivery Mode",
+   "options": "\nClassroom\nVirtual\nOn the Job\nBlended"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location"
+  },
+  {
+   "fieldname": "estimated_cost",
+   "fieldtype": "Currency",
+   "label": "Estimated Cost"
+  },
+  {
+   "default": "0",
+   "fieldname": "expected_participants",
+   "fieldtype": "Int",
+   "label": "Expected Participants"
+  },
+  {
+   "fieldname": "column_break_plan_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "approval_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Approval Status",
+   "options": "\nPending\nApproved\nRejected"
+  },
+  {
+   "fieldname": "approval_date",
+   "fieldtype": "Date",
+   "label": "Approval Date"
+  },
+  {
+   "fieldname": "approval_notes",
+   "fieldtype": "Small Text",
+   "label": "Approval Notes"
+  },
+  {
+   "default": "Planned",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Execution Status",
+   "options": "\nPlanned\nConducted\nCancelled"
+  },
+  {
+   "fieldname": "actual_date",
+   "fieldtype": "Date",
+   "label": "Actual Date"
+  },
+  {
+   "fieldname": "actual_duration_hours",
+   "fieldtype": "Float",
+   "label": "Actual Duration (Hours)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "actual_cost",
+   "fieldtype": "Currency",
+   "label": "Actual Cost"
+  },
+  {
+   "default": "0",
+   "fieldname": "actual_participants",
+   "fieldtype": "Int",
+   "label": "Actual Participants",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-11-05 04:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Plan Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "track_changes": 1
+}

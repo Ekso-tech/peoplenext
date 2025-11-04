@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-11-05 04:50:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "department",
+  "training_session",
+  "invitation_status",
+  "confirmation_date",
+  "column_break_attendance",
+  "attendance_status",
+  "attendance_date",
+  "attended_hours",
+  "feedback_status",
+  "feedback_score",
+  "feedback_comments",
+  "column_break_followup",
+  "manager",
+  "escalated_to"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "depends_on": "eval:doc.employee",
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.employee",
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "training_session",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Training Session"
+  },
+  {
+   "default": "Invited",
+   "fieldname": "invitation_status",
+   "fieldtype": "Select",
+   "label": "Invitation Status",
+   "options": "\nInvited\nConfirmed\nDeclined\nPending"
+  },
+  {
+   "fieldname": "confirmation_date",
+   "fieldtype": "Date",
+   "label": "Confirmation Date"
+  },
+  {
+   "fieldname": "column_break_attendance",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "attendance_status",
+   "fieldtype": "Select",
+   "label": "Attendance Status",
+   "options": "\nPending\nPresent\nAbsent\nOn Leave"
+  },
+  {
+   "fieldname": "attendance_date",
+   "fieldtype": "Date",
+   "label": "Attendance Date"
+  },
+  {
+   "fieldname": "attended_hours",
+   "fieldtype": "Float",
+   "label": "Attended Hours",
+   "precision": "2"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "feedback_status",
+   "fieldtype": "Select",
+   "label": "Feedback Status",
+   "options": "\nPending\nSubmitted\nEscalated"
+  },
+  {
+   "fieldname": "feedback_score",
+   "fieldtype": "Float",
+   "label": "Feedback Score",
+   "precision": "2"
+  },
+  {
+   "fieldname": "feedback_comments",
+   "fieldtype": "Small Text",
+   "label": "Feedback Comments"
+  },
+  {
+   "fieldname": "column_break_followup",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "manager",
+   "fieldtype": "Link",
+   "label": "Reporting Manager",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "escalated_to",
+   "fieldtype": "Link",
+   "label": "Escalated To",
+   "options": "Employee"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-11-05 04:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Participant",
+ "owner": "Administrator",
+ "permissions": [],
+ "track_changes": 1
+}
