@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-11-05 04:50:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "training_topic",
+  "source",
+  "requested_by",
+  "employee_name",
+  "department",
+  "priority",
+  "needed_by",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "training_topic",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Training Topic",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Source",
+   "options": "\nLeadership\nHOD\nEmployee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Requested By",
+   "options": "Employee"
+  },
+  {
+   "depends_on": "eval:doc.requested_by",
+   "fetch_from": "requested_by.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.requested_by",
+   "fetch_from": "requested_by.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "default": "Medium",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Priority",
+   "options": "\nLow\nMedium\nHigh"
+  },
+  {
+   "fieldname": "needed_by",
+   "fieldtype": "Date",
+   "label": "Needed By"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Details"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-11-05 04:50:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Need Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "track_changes": 1
+}
