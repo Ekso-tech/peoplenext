@@ -1,0 +1,777 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Training Attendance View") }}{% endblock %}
+
+{% block page_content %}
+<div class="workspace-page-layout" style="display: flex; min-height: calc(100vh - 60px);">
+	<!-- Left Sidebar -->
+	<div class="layout-side-section" id="workspace-sidebar" style="width: 180px; background: #ffffff; padding: 15px; border-right: 1px solid #e0e0e0; overflow-y: auto;">
+		<div class="desk-sidebar">
+			<div class="standard-sidebar-section" id="sidebar-content">
+				<div class="text-center text-muted py-5">
+					<i class="fa fa-spinner fa-spin"></i>
+					<p class="mt-2">Loading sidebar...</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Main Content -->
+	<div class="layout-main-section" style="flex: 1; padding: 30px; background: #f5f7fa; overflow-y: auto;">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<div class="page-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;">
+						<h1 class="page-title" style="color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;">{{ _("Training Attendance View") }}</h1>
+					</div>
+				</div>
+			</div>
+
+	{% if show_event_list %}
+	<!-- Training Events List -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Select Training Event") }}</h5>
+				</div>
+				<div class="card-body">
+					{% if training_events %}
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover">
+							<thead class="thead-light">
+								<tr>
+									<th>{{ _("Event ID") }}</th>
+									<th>{{ _("Training Topic") }}</th>
+									<th>{{ _("Training Date") }}</th>
+									<th>{{ _("Trainer") }}</th>
+									<th>{{ _("Venue") }}</th>
+									<th>{{ _("Status") }}</th>
+									<th>{{ _("Action") }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for event in training_events %}
+								<tr>
+									<td>{{ event.name }}</td>
+									<td>{{ event.training_topic or "-" }}</td>
+									<td>
+										{{ frappe.utils.format_date(event.training_date) }}
+										{% if event.training_to_date and event.training_to_date != event.training_date %}
+											to {{ frappe.utils.format_date(event.training_to_date) }}
+										{% endif %}
+									</td>
+									<td>{{ event.trainer_name or "N/A" }}</td>
+									<td>{{ event.venue or "N/A" }}</td>
+									<td>
+										{% if event.status == "Scheduled" %}
+											<span class="badge badge-info">{{ event.status }}</span>
+										{% elif event.status == "Completed" %}
+											<span class="badge badge-success">{{ event.status }}</span>
+										{% elif event.status == "Cancelled" %}
+											<span class="badge badge-danger">{{ event.status }}</span>
+										{% else %}
+											<span class="badge badge-secondary">{{ event.status or "-" }}</span>
+										{% endif %}
+									</td>
+									<td>
+										<a href="/training-attendance-view?training_event={{ event.name }}" class="btn btn-sm btn-primary">
+											<i class="fa fa-eye"></i> {{ _("View Attendance") }}
+										</a>
+									</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+					{% else %}
+					<div class="alert alert-info">
+						<i class="fa fa-info-circle"></i> {{ _("No training events found.") }}
+					</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% else %}
+	<!-- Training Event Details -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Training Event Details") }}</h5>
+				</div>
+				<div class="card-body">
+					<div class="row">
+						<div class="col-md-3">
+							<strong>{{ _("Training Topic") }}:</strong><br>
+							{{ event_details.training_topic }}
+						</div>
+						<div class="col-md-3">
+							<strong>{{ _("Date Range") }}:</strong><br>
+							{{ frappe.utils.format_date(event_details.training_date) }}
+							{% if event_details.training_to_date and event_details.training_to_date != event_details.training_date %}
+								to {{ frappe.utils.format_date(event_details.training_to_date) }}
+							{% endif %}
+						</div>
+						<div class="col-md-3">
+							<strong>{{ _("Trainer") }}:</strong><br>
+							{{ event_details.trainer_name or "N/A" }}
+						</div>
+						<div class="col-md-3">
+							<strong>{{ _("Venue") }}:</strong><br>
+							{{ event_details.venue or "N/A" }}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Attendance by Date -->
+	{% for date in training_dates %}
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0">
+						<i class="fa fa-calendar"></i> {{ frappe.utils.format_date(date) }}
+					</h5>
+					<div>
+						{% set summary = attendance_by_date[date].summary %}
+						<span class="badge badge-info">{{ _("Total") }}: {{ summary.total }}</span>
+						<span class="badge badge-success">{{ _("Present") }}: {{ summary.present }}</span>
+						<span class="badge badge-danger">{{ _("Absent") }}: {{ summary.absent }}</span>
+						{% if summary.not_marked > 0 %}
+						<span class="badge badge-secondary">{{ _("Not Marked") }}: {{ summary.not_marked }}</span>
+						{% endif %}
+						{% if summary.partially_present > 0 %}
+						<span class="badge badge-warning">{{ _("Partially Present") }}: {{ summary.partially_present }}</span>
+						{% endif %}
+						{% if summary.late > 0 %}
+						<span class="badge badge-warning">{{ _("Late") }}: {{ summary.late }}</span>
+						{% endif %}
+						{% if summary.total > 0 %}
+						{% set attendance_pct = (summary.present / summary.total) * 100 %}
+						<span class="badge badge-primary">
+							{{ _("Attendance") }}: {{ "%.1f"|format(attendance_pct|float) }}%
+						</span>
+						{% endif %}
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover">
+							<thead class="thead-light">
+								<tr>
+									<th style="width: 5%;">{{ _("S.No") }}</th>
+									<th style="width: 10%;">{{ _("Employee ID") }}</th>
+									<th style="width: 15%;">{{ _("Employee Name") }}</th>
+									<th style="width: 12%;">{{ _("Department") }}</th>
+									<th style="width: 10%;">{{ _("Status") }}</th>
+									<th style="width: 10%;">{{ _("Check-in") }}</th>
+									<th style="width: 10%;">{{ _("Check-out") }}</th>
+									<th style="width: 10%;">{{ _("Hours") }}</th>
+									<th style="width: 18%;">{{ _("Remarks") }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% set attendance_map = attendance_by_date[date].records %}
+								{% for participant in participants %}
+								{% set attendance = attendance_map.get(participant.employee) %}
+								<tr>
+									<td>{{ loop.index }}</td>
+									<td>{{ participant.employee }}</td>
+									<td>{{ participant.employee_name }}</td>
+									<td>{{ participant.department or "" }}</td>
+									<td>
+										{% if attendance %}
+											{% set status = attendance.attendance_status %}
+											{% if status == "Present" %}
+												<span class="badge badge-success">{{ status }}</span>
+											{% elif status == "Absent" %}
+												<span class="badge badge-danger">{{ status }}</span>
+											{% elif status == "Partially Present" %}
+												<span class="badge badge-warning">{{ status }}</span>
+											{% elif status == "Late" %}
+												<span class="badge badge-info">{{ status }}</span>
+											{% else %}
+												<span class="badge badge-secondary">{{ status }}</span>
+											{% endif %}
+										{% else %}
+											<span class="badge badge-secondary">{{ _("Not Marked") }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.check_in_time %}
+											{{ frappe.utils.format_time(attendance.check_in_time) }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.check_out_time %}
+											{{ frappe.utils.format_time(attendance.check_out_time) }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.actual_hours_attended %}
+											{{ "%.2f"|format(attendance.actual_hours_attended|float) }} {{ _("hrs") }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.attendance_remarks %}
+											<small>{{ attendance.attendance_remarks }}</small>
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endfor %}
+
+	<!-- Summary Card -->
+	<div class="row">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Overall Summary") }}</h5>
+				</div>
+				<div class="card-body">
+					<div class="row text-center">
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-primary">{{ event_details.total_participants }}</h3>
+								<p class="text-muted">{{ _("Total Participants") }}</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-success">
+									{% set total_present = 0 %}
+									{% for date in training_dates %}
+										{% set total_present = total_present + attendance_by_date[date].summary.present %}
+									{% endfor %}
+									{{ total_present }}
+								</h3>
+								<p class="text-muted">{{ _("Total Present Days") }}</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-danger">
+									{% set total_absent = 0 %}
+									{% for date in training_dates %}
+										{% set total_absent = total_absent + attendance_by_date[date].summary.absent %}
+									{% endfor %}
+									{{ total_absent }}
+								</h3>
+								<p class="text-muted">{{ _("Total Absent Days") }}</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-info">{{ training_dates|length }}</h3>
+								<p class="text-muted">{{ _("Training Days") }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+		</div>
+	</div>
+</div>
+
+<script>
+// Load Workspace Sidebar
+function loadWorkspaceSidebar() {
+	if (typeof frappe === 'undefined' || !frappe.call) {
+		setTimeout(loadWorkspaceSidebar, 100);
+		return;
+	}
+	
+	frappe.call({
+		method: 'frappe.desk.desktop.get_workspace_sidebar_items',
+		callback: function(r) {
+			if (r && r.message && r.message.pages) {
+				const hasAccess = r.message.has_access || false;
+				let pages = r.message.pages;
+				
+				// Filter hidden pages
+				pages = pages.filter(p => {
+					const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+					if (!isPublic) {
+						return p.for_user === frappe.session.user;
+					}
+					const isHidden = p.is_hidden === 1 || p.is_hidden === true || p.is_hidden === '1' || p.is_hidden === 'True';
+					return !isHidden;
+				});
+				
+				renderSidebar(pages, hasAccess);
+			}
+		}
+	});
+}
+
+function renderSidebar(pages, hasAccess) {
+	const $sidebar = $('#sidebar-content');
+	if (!$sidebar.length) return;
+	
+	// Helper function to create slug
+	function createSlug(text) {
+		if (!text) return '';
+		if (typeof frappe !== 'undefined' && frappe.router && frappe.router.slug) {
+			return frappe.router.slug(text);
+		}
+		return String(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+	}
+	
+	// Helper function to escape HTML
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	
+	// Helper function to get icon HTML
+	function getIconHtml(icon, isPrivate, indicatorColor) {
+		if (isPrivate) {
+			return `<span class="sidebar-item-icon"><span class="indicator ${indicatorColor || 'yellow'}"></span></span>`;
+		}
+		if (typeof frappe !== 'undefined' && frappe.utils && frappe.utils.icon) {
+			return `<span class="sidebar-item-icon">${frappe.utils.icon(icon || 'folder-normal', 'md')}</span>`;
+		}
+		return `<span class="sidebar-item-icon"><i class="fa fa-folder"></i></span>`;
+	}
+	
+	// Filter and validate pages
+	const validPages = (pages || []).filter(p => p && p.title);
+	
+	// Helper function to check if a page should be shown (not hidden)
+	function isPageVisible(page) {
+		const isHidden = page.is_hidden === 1 || page.is_hidden === true || page.is_hidden === '1' || page.is_hidden === 'True';
+		return !isHidden;
+	}
+	
+	// Group pages by public/private
+	const publicPages = validPages.filter(p => {
+		const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+		if (!isPublic) return false;
+		if (p.title === 'Welcome Workspace') return false;
+		return isPageVisible(p);
+	});
+	
+	const privatePages = validPages.filter(p => {
+		if (p.public) return false;
+		return p.for_user === frappe.session.user;
+	});
+	
+	let html = '';
+	
+	// Public Pages Section
+	if (publicPages.length > 0) {
+		html += '<div class="standard-sidebar-label"><span>PUBLIC</span></div>';
+		
+		const rootPages = publicPages.filter(p => !p.parent_page || p.parent_page === '' || p.parent_page === null);
+		const childPages = publicPages.filter(p => p.parent_page && p.parent_page !== '' && p.parent_page !== null);
+		
+		rootPages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, false);
+			
+			const children = childPages.filter(child => 
+				child.parent_page === page.title && isPageVisible(child)
+			);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+			
+			if (children.length > 0) {
+				children.forEach(function(child) {
+					if (!child.title) return;
+					const childSlug = createSlug(child.title);
+					const childIsActive = currentPath.includes(childSlug);
+					const childTitle = escapeHtml(child.title);
+					const childIconHtml = getIconHtml(child.icon, false);
+					
+					html += `
+						<div class="desk-sidebar-item standard-sidebar-item" style="padding-left: 20px;">
+							<a href="/app/${childSlug}" class="item-anchor" title="${childTitle}">
+								${childIconHtml}
+								<span class="sidebar-item-label">${childTitle}</span>
+							</a>
+						</div>
+					`;
+				});
+			}
+		});
+	}
+	
+	// Private Pages Section
+	if (privatePages.length > 0) {
+		html += '<div class="standard-sidebar-label" style="margin-top: 20px;"><span>PERSONAL</span></div>';
+		privatePages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const indicatorColor = page.indicator_color || 'yellow';
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, true, indicatorColor);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/private/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+		});
+	}
+	
+	$sidebar.html(html || '<div class="text-muted">No workspace pages available</div>');
+}
+
+// Wait for jQuery and Frappe
+function waitForJQuery(callback) {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForJQuery(callback);
+		}, 100);
+	}
+}
+
+function waitForFrappe(callback) {
+	if (typeof frappe !== 'undefined' && frappe.call) {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForFrappe(callback);
+		}, 100);
+	}
+}
+
+// Ensure page header styling is applied
+function applyPageHeaderStyles() {
+	$('.page-header').each(function() {
+		$(this).css({
+			'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+			'background-color': '#667eea',
+			'padding': '20px 30px',
+			'border-radius': '8px',
+			'box-shadow': '0 2px 4px rgba(0,0,0,0.1)',
+			'border': 'none',
+			'margin-bottom': '20px'
+		});
+	});
+	$('.page-header .page-title, .page-header h1').each(function() {
+		$(this).css({
+			'color': 'white',
+			'margin': '0',
+			'font-size': '24px',
+			'font-weight': '600'
+		});
+	});
+}
+
+// Function to apply button gradient styles with maximum force
+function applyButtonStyles() {
+	$('.btn-primary, a.btn-primary, button.btn-primary, .btn-sm.btn-primary, a.btn-sm.btn-primary, button.btn-sm.btn-primary, .btn-xs.btn-primary, a.btn-xs.btn-primary, button.btn-xs.btn-primary').each(function() {
+		var $btn = $(this);
+		var element = this;
+		
+		// Method 1: Use jQuery css with !important via setProperty
+		$btn.css({
+			'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+			'background-image': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+			'background-color': 'transparent',
+			'border': 'none',
+			'color': 'white'
+		});
+		
+		// Method 2: Direct style.setProperty with !important
+		if (element && element.style) {
+			element.style.setProperty('background', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+			element.style.setProperty('background-image', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+			element.style.setProperty('background-color', 'transparent', 'important');
+			element.style.setProperty('border', 'none', 'important');
+			element.style.setProperty('color', 'white', 'important');
+		}
+		
+		// Method 3: Remove any inline styles that might override
+		var currentStyle = element.getAttribute('style') || '';
+		if (currentStyle.includes('background-color') || currentStyle.includes('background:')) {
+			// Remove conflicting background styles
+			currentStyle = currentStyle.replace(/background[^;]*;?/gi, '');
+			currentStyle = currentStyle.replace(/background-color[^;]*;?/gi, '');
+			element.setAttribute('style', currentStyle);
+			// Reapply our styles
+			element.style.setProperty('background', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+			element.style.setProperty('background-image', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+			element.style.setProperty('background-color', 'transparent', 'important');
+		}
+	});
+}
+
+// Initialize sidebar when Frappe is ready
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Apply page header styles immediately and on DOM ready
+		applyPageHeaderStyles();
+		setTimeout(applyPageHeaderStyles, 100);
+		setTimeout(applyPageHeaderStyles, 500);
+		
+		// Apply button styles multiple times to catch all buttons
+		applyButtonStyles();
+		setTimeout(applyButtonStyles, 50);
+		setTimeout(applyButtonStyles, 100);
+		setTimeout(applyButtonStyles, 200);
+		setTimeout(applyButtonStyles, 500);
+		setTimeout(applyButtonStyles, 1000);
+		setTimeout(applyButtonStyles, 2000);
+		
+		// Use MutationObserver to catch dynamically added buttons
+		if (window.MutationObserver) {
+			var observer = new MutationObserver(function(mutations) {
+				applyButtonStyles();
+			});
+			observer.observe(document.body, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ['class', 'style']
+			});
+		}
+		
+		// Also listen for clicks and other events to reapply
+		$(document).on('click', function() {
+			setTimeout(applyButtonStyles, 50);
+		});
+		
+		waitForFrappe(function() {
+			loadWorkspaceSidebar();
+		});
+	});
+});
+</script>
+
+<style>
+	/* Adjust main content area */
+	.page-content-wrapper {
+		padding-top: 0 !important;
+	}
+	
+	.workspace-page-layout {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.layout-main-section {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.container-fluid {
+		max-width: 100% !important;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	
+	/* Page Header - Purple Gradient - Maximum Specificity */
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header,
+	.layout-main-section .container-fluid .row .col-12 .page-header,
+	.layout-main-section .container-fluid .page-header,
+	.container-fluid .row .col-12 .page-header,
+	.container-fluid .page-header,
+	.layout-main-section .page-header,
+	.page-header {
+		margin-bottom: 20px !important;
+		padding: 20px 30px !important;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+	}
+	
+	/* Override any inline styles */
+	.page-header[style] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	}
+	
+	/* Page Title - White Text - Maximum Specificity */
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+	.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.layout-main-section .container-fluid .page-header .page-title,
+	.container-fluid .row .col-12 .page-header .page-title,
+	.container-fluid .page-header .page-title,
+	.layout-main-section .page-header .page-title,
+	.page-header .page-title,
+	.page-header h1.page-title,
+	.page-header h1,
+	.page-title {
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+		color: white !important;
+	}
+	
+	/* Override any inline styles on title */
+	.page-title[style],
+	.page-header h1[style] {
+		color: white !important;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	/* Button Styles with Gradient */
+	.btn-primary,
+	button.btn-primary,
+	a.btn-primary,
+	input[type="submit"].btn-primary,
+	input[type="button"].btn-primary,
+	.btn-sm.btn-primary,
+	a.btn-sm.btn-primary,
+	button.btn-sm.btn-primary,
+	.btn-xs.btn-primary,
+	a.btn-xs.btn-primary,
+	button.btn-xs.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: transparent !important;
+		border: none !important;
+		color: white !important;
+		transition: all 0.3s ease;
+	}
+	
+	.btn-primary:hover,
+	button.btn-primary:hover,
+	a.btn-primary:hover,
+	input[type="submit"].btn-primary:hover,
+	input[type="button"].btn-primary:hover,
+	.btn-sm.btn-primary:hover,
+	a.btn-sm.btn-primary:hover,
+	button.btn-sm.btn-primary:hover,
+	.btn-xs.btn-primary:hover,
+	a.btn-xs.btn-primary:hover,
+	button.btn-xs.btn-primary:hover {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-image: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: transparent !important;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+		color: white !important;
+	}
+	
+	.btn-primary:focus,
+	.btn-primary:active,
+	button.btn-primary:focus,
+	button.btn-primary:active,
+	a.btn-primary:focus,
+	a.btn-primary:active,
+	input[type="submit"].btn-primary:focus,
+	input[type="submit"].btn-primary:active,
+	input[type="button"].btn-primary:focus,
+	input[type="button"].btn-primary:active,
+	.btn-sm.btn-primary:focus,
+	.btn-sm.btn-primary:active,
+	a.btn-sm.btn-primary:focus,
+	a.btn-sm.btn-primary:active,
+	button.btn-sm.btn-primary:focus,
+	button.btn-sm.btn-primary:active,
+	.btn-xs.btn-primary:focus,
+	.btn-xs.btn-primary:active,
+	a.btn-xs.btn-primary:focus,
+	a.btn-xs.btn-primary:active,
+	button.btn-xs.btn-primary:focus,
+	button.btn-xs.btn-primary:active {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-image: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: transparent !important;
+		color: white !important;
+		box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+		outline: none !important;
+	}
+	
+	/* Additional override for maximum specificity */
+	table a.btn.btn-sm.btn-primary,
+	table a.btn.btn-primary,
+	table button.btn.btn-sm.btn-primary,
+	table button.btn.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: transparent !important;
+		border: none !important;
+		color: white !important;
+	}
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+	}
+	
+	.card-header {
+		background-color: #f8f9fa;
+		border-bottom: 1px solid #dee2e6;
+		padding: 15px;
+	}
+	
+	.stat-card {
+		padding: 20px;
+	}
+	
+	.stat-card h3 {
+		margin: 0;
+		font-size: 32px;
+		font-weight: bold;
+	}
+	
+	.table th {
+		background-color: #f8f9fa;
+		font-weight: 600;
+	}
+	
+	.badge {
+		padding: 5px 10px;
+		font-size: 12px;
+	}
+</style>
+{% endblock %}
+

@@ -1,0 +1,309 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:TF-{training_event}-{employee}",
+ "creation": "2025-11-05 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "feedback_details_section",
+  "training_event",
+  "training_topic",
+  "training_date",
+  "column_break_feed",
+  "employee",
+  "employee_name",
+  "department",
+  "designation",
+  "feedback_section",
+  "overall_rating",
+  "content_rating",
+  "trainer_rating",
+  "materials_rating",
+  "column_break_rating",
+  "venue_rating",
+  "duration_rating",
+  "organization_rating",
+  "applicability_rating",
+  "detailed_feedback_section",
+  "strengths",
+  "areas_of_improvement",
+  "additional_topics_suggested",
+  "column_break_detail",
+  "will_recommend",
+  "knowledge_gained",
+  "skills_improved",
+  "expectations_met",
+  "status_section",
+  "feedback_status",
+  "submitted_date",
+  "column_break_status",
+  "reminder_sent",
+  "last_reminder_date",
+  "escalated_to_hod"
+ ],
+ "fields": [
+  {
+   "fieldname": "feedback_details_section",
+   "fieldtype": "Section Break",
+   "label": "Feedback Details"
+  },
+  {
+   "fieldname": "training_event",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Training Event",
+   "options": "Training Event",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "training_event.training_topic",
+   "fieldname": "training_topic",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Training Topic",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "training_event.training_date",
+   "fieldname": "training_date",
+   "fieldtype": "Date",
+   "label": "Training Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_feed",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "feedback_section",
+   "fieldtype": "Section Break",
+   "label": "Rating (1-5 Scale)"
+  },
+  {
+   "fieldname": "overall_rating",
+   "fieldtype": "Rating",
+   "in_list_view": 1,
+   "label": "Overall Rating",
+   "reqd": 1
+  },
+  {
+   "fieldname": "content_rating",
+   "fieldtype": "Rating",
+   "label": "Content Quality"
+  },
+  {
+   "fieldname": "trainer_rating",
+   "fieldtype": "Rating",
+   "label": "Trainer Effectiveness"
+  },
+  {
+   "fieldname": "materials_rating",
+   "fieldtype": "Rating",
+   "label": "Training Materials"
+  },
+  {
+   "fieldname": "column_break_rating",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "venue_rating",
+   "fieldtype": "Rating",
+   "label": "Venue/Facilities"
+  },
+  {
+   "fieldname": "duration_rating",
+   "fieldtype": "Rating",
+   "label": "Duration Appropriateness"
+  },
+  {
+   "fieldname": "organization_rating",
+   "fieldtype": "Rating",
+   "label": "Organization"
+  },
+  {
+   "fieldname": "applicability_rating",
+   "fieldtype": "Rating",
+   "label": "Job Applicability"
+  },
+  {
+   "fieldname": "detailed_feedback_section",
+   "fieldtype": "Section Break",
+   "label": "Detailed Feedback"
+  },
+  {
+   "fieldname": "strengths",
+   "fieldtype": "Text Editor",
+   "label": "What did you like most about the training?"
+  },
+  {
+   "fieldname": "areas_of_improvement",
+   "fieldtype": "Text Editor",
+   "label": "What could be improved?"
+  },
+  {
+   "fieldname": "additional_topics_suggested",
+   "fieldtype": "Small Text",
+   "label": "Additional Topics Suggested"
+  },
+  {
+   "fieldname": "column_break_detail",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "will_recommend",
+   "fieldtype": "Check",
+   "label": "Would Recommend to Others"
+  },
+  {
+   "fieldname": "knowledge_gained",
+   "fieldtype": "Select",
+   "label": "Knowledge Gained",
+   "options": "None\nLimited\nModerate\nSignificant\nExtensive"
+  },
+  {
+   "fieldname": "skills_improved",
+   "fieldtype": "Small Text",
+   "label": "Skills Improved"
+  },
+  {
+   "fieldname": "expectations_met",
+   "fieldtype": "Select",
+   "label": "Expectations Met",
+   "options": "Not at all\nPartially\nMostly\nCompletely\nExceeded"
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "feedback_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Feedback Status",
+   "options": "Pending\nSubmitted\nOverdue",
+   "reqd": 1
+  },
+  {
+   "fieldname": "submitted_date",
+   "fieldtype": "Date",
+   "label": "Submitted Date"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "reminder_sent",
+   "fieldtype": "Check",
+   "label": "Reminder Sent"
+  },
+  {
+   "fieldname": "last_reminder_date",
+   "fieldtype": "Date",
+   "label": "Last Reminder Date"
+  },
+  {
+   "default": "0",
+   "fieldname": "escalated_to_hod",
+   "fieldtype": "Check",
+   "label": "Escalated to HOD"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-11-05 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Feedback",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Employee",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
+

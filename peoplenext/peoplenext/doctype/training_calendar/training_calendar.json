@@ -1,0 +1,169 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:TC-{year}-{####}",
+ "creation": "2025-11-28 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "calendar_details_section",
+  "year",
+  "status",
+  "column_break_details",
+  "prepared_by",
+  "prepared_date",
+  "monthly_schedule_section",
+  "monthly_schedule",
+  "section_break_summary",
+  "total_trainings",
+  "total_participants",
+  "column_break_sum",
+  "total_duration_days",
+  "notes",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "calendar_details_section",
+   "fieldtype": "Section Break",
+   "label": "Calendar Details"
+  },
+  {
+   "default": "Today",
+   "fieldname": "year",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Year",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nFinalized\nCancelled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_details",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "user",
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "prepared_date",
+   "fieldtype": "Date",
+   "label": "Prepared Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "monthly_schedule_section",
+   "fieldtype": "Section Break",
+   "label": "Monthly Training Schedule"
+  },
+  {
+   "fieldname": "monthly_schedule",
+   "fieldtype": "Table",
+   "label": "Monthly Schedule",
+   "options": "Training Calendar Item"
+  },
+  {
+   "fieldname": "section_break_summary",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "total_trainings",
+   "fieldtype": "Int",
+   "label": "Total Trainings",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_participants",
+   "fieldtype": "Int",
+   "label": "Total Expected Participants",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_sum",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_duration_days",
+   "fieldtype": "Int",
+   "label": "Total Duration (Days)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Training Calendar",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-11-28 00:00:00",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Calendar",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "year"
+}
+

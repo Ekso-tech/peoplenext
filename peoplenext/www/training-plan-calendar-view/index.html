@@ -1,0 +1,1987 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Training Plan Calendar") }}{% endblock %}
+
+{% block page_content %}
+<div class="workspace-page-layout" style="display: flex; min-height: calc(100vh - 60px);">
+	<!-- Left Sidebar -->
+	<div class="layout-side-section" id="workspace-sidebar" style="width: 180px; background: #ffffff; padding: 15px; border-right: 1px solid #e0e0e0; overflow-y: auto;">
+		<div class="desk-sidebar">
+			<div class="standard-sidebar-section" id="sidebar-content">
+				<div class="text-center text-muted py-5">
+					<i class="fa fa-spinner fa-spin"></i>
+					<p class="mt-2">Loading sidebar...</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Main Content -->
+	<div class="layout-main-section" style="flex: 1; padding: 30px; background: #f5f7fa; overflow-y: auto;">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<div id="custom-page-header" class="page-header custom-purple-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;">
+						<h1 id="custom-page-title" class="page-title custom-purple-title" style="color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;">{{ _("Training Plan Calendar") }}</h1>
+					</div>
+				</div>
+			</div>
+
+			<!-- Month/Year Selector -->
+			<div class="row mb-4">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-header">
+							<h5 class="mb-0">{{ _("Select Period") }}</h5>
+						</div>
+						<div class="card-body">
+							<div class="row">
+								<div class="col-md-3">
+									<label>{{ _("Month") }}</label>
+									<select class="form-control" id="month-selector">
+										{% if month_names is defined %}
+											{% for m in month_names %}
+											<option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}</option>
+											{% endfor %}
+										{% else %}
+											<option value="January" {% if month == 'January' %}selected{% endif %}>January</option>
+											<option value="February" {% if month == 'February' %}selected{% endif %}>February</option>
+											<option value="March" {% if month == 'March' %}selected{% endif %}>March</option>
+											<option value="April" {% if month == 'April' %}selected{% endif %}>April</option>
+											<option value="May" {% if month == 'May' %}selected{% endif %}>May</option>
+											<option value="June" {% if month == 'June' %}selected{% endif %}>June</option>
+											<option value="July" {% if month == 'July' %}selected{% endif %}>July</option>
+											<option value="August" {% if month == 'August' %}selected{% endif %}>August</option>
+											<option value="September" {% if month == 'September' %}selected{% endif %}>September</option>
+											<option value="October" {% if month == 'October' %}selected{% endif %}>October</option>
+											<option value="November" {% if month == 'November' %}selected{% endif %}>November</option>
+											<option value="December" {% if month == 'December' %}selected{% endif %}>December</option>
+										{% endif %}
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>{{ _("Year") }}</label>
+									<select class="form-control" id="year-selector">
+										{% if available_years is defined %}
+											{% for y in available_years %}
+											<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+											{% endfor %}
+										{% else %}
+											{% set current_year = 2025 %}
+											{% for y in range(current_year - 1, current_year + 3) %}
+											<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+											{% endfor %}
+										{% endif %}
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>&nbsp;</label><br>
+									<button class="btn btn-primary" onclick="if(typeof window.loadCalendar === 'function') { window.loadCalendar(); } else { alert('Please wait for page to load completely'); }">
+										<i class="fa fa-refresh"></i> {{ _("Load Calendar") }}
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+			<!-- Calendar Info -->
+			<div class="row mb-4">
+				<div class="col-12">
+					<div id="calendar-info">
+						{% if has_calendar and calendar %}
+						<div class="card">
+							<div class="card-header">
+								<h5 class="mb-0">{{ _("Calendar Information") }}</h5>
+							</div>
+							<div class="card-body">
+								<div class="row text-center">
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-info">{{ calendar.status }}</h3>
+											<p class="text-muted">{{ _("Status") }}</p>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-primary">{{ calendar.total_topics or 0 }}</h3>
+											<p class="text-muted">{{ _("Total Topics") }}</p>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-success">{{ calendar.total_expected_participants or 0 }}</h3>
+											<p class="text-muted">{{ _("Expected Participants") }}</p>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-warning">{{ calendar.total_duration_days or 0 }}</h3>
+											<p class="text-muted">{{ _("Total Duration (days)") }}</p>
+										</div>
+									</div>
+								</div>
+								{% if calendar.prepared_by %}
+								<div class="mt-3 text-center">
+									<small class="text-muted">{{ _("Prepared by") }}: {{ calendar.prepared_by }} on {{ calendar.prepared_date }}</small>
+								</div>
+								{% endif %}
+							</div>
+						</div>
+						{% else %}
+						<div class="card">
+							<div class="card-body">
+								<div class="alert alert-warning mb-0">
+									<i class="fa fa-info-circle"></i> {{ _("No training plan calendar found for") }} {% if month is defined and year is defined %}{{ month }} {{ year }}{% else %}this month/year{% endif %}.
+									{% if can_edit %}
+									<a href="/app/training-plan-calendar/new?plan_month={% if month is defined %}{{ month }}{% else %}January{% endif %}&plan_year={% if year is defined %}{{ year }}{% else %}2025{% endif %}">{{ _("Create one now") }}</a>
+									{% endif %}
+								</div>
+							</div>
+						</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			
+			<!-- Monthly Planning Dashboard -->
+			<div class="row mb-4">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-header">
+							<div class="d-flex justify-content-between align-items-center">
+								<h5 class="mb-0">{{ _("Monthly Training Planning") }}</h5>
+								<button class="btn btn-sm btn-primary" onclick="window.loadPlanningData()">
+									<i class="fa fa-refresh"></i> {{ _("Refresh") }}
+								</button>
+							</div>
+						</div>
+						<div class="card-body">
+							<div id="planning-content" class="text-center text-muted py-5">
+								<i class="fa fa-spinner fa-spin fa-2x"></i>
+								<p class="mt-2">{{ _("Loading planning data...") }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+// Load Workspace Sidebar
+function loadWorkspaceSidebar() {
+	if (typeof frappe === 'undefined' || !frappe.call) {
+		setTimeout(loadWorkspaceSidebar, 100);
+		return;
+	}
+	
+	frappe.call({
+		method: 'frappe.desk.desktop.get_workspace_sidebar_items',
+		callback: function(r) {
+			console.log('get_workspace_sidebar_items callback called', r);
+			if (r && r.message && r.message.pages) {
+				const hasAccess = r.message.has_access || false;
+				let pages = r.message.pages;
+				
+				console.log('Total pages received:', pages.length, 'hasAccess:', hasAccess);
+				console.log('Sample page data:', pages[0]);
+				
+				// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+				// This ensures hidden workspaces are never shown in the sidebar
+				const beforeCount = pages.length;
+				console.log('Filtering pages - before count:', beforeCount);
+				
+				pages = pages.filter(p => {
+					// Check if page is public (could be 1, true, '1', etc.)
+					const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+					
+					// If not public, it's a private page - keep it if it belongs to current user
+					if (!isPublic) {
+						return p.for_user === frappe.session.user;
+					}
+					
+					// For public pages, check if hidden
+					// is_hidden could be: 0, 1, false, true, '0', '1', null, undefined
+					const isHidden = p.is_hidden === 1 || p.is_hidden === true || p.is_hidden === '1' || p.is_hidden === 'True';
+					
+					// Debug: log hidden pages being filtered
+					if (isHidden) {
+						console.log('Filtering out hidden workspace:', p.title, 'is_hidden value:', p.is_hidden, 'type:', typeof p.is_hidden);
+					}
+					
+					// ALWAYS filter out hidden public pages (for all users)
+					return !isHidden;
+				});
+				
+				const afterCount = pages.length;
+				console.log('Filtering pages - after count:', afterCount, 'removed:', beforeCount - afterCount);
+				
+				if (beforeCount !== afterCount) {
+					console.log('Filtered workspaces: before', beforeCount, 'after', afterCount, 'removed', beforeCount - afterCount);
+				} else {
+					console.log('No workspaces were filtered (all are visible or none are hidden)');
+				}
+				
+				renderSidebar(pages, hasAccess);
+			} else {
+				console.error('No pages received or invalid response:', r);
+			}
+		}
+	});
+}
+
+function renderSidebar(pages, hasAccess) {
+	const $sidebar = $('#sidebar-content');
+	if (!$sidebar.length) return;
+	
+	// Helper function to create slug (fallback if frappe.router is not available)
+	function createSlug(text) {
+		if (!text) return '';
+		if (typeof frappe !== 'undefined' && frappe.router && frappe.router.slug) {
+			return frappe.router.slug(text);
+		}
+		// Fallback slug function
+		return String(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+	}
+	
+	// Helper function to escape HTML
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	
+	// Helper function to get icon HTML
+	function getIconHtml(icon, isPrivate, indicatorColor) {
+		if (isPrivate) {
+			return `<span class="sidebar-item-icon"><span class="indicator ${indicatorColor || 'yellow'}"></span></span>`;
+		}
+		if (typeof frappe !== 'undefined' && frappe.utils && frappe.utils.icon) {
+			return `<span class="sidebar-item-icon">${frappe.utils.icon(icon || 'folder-normal', 'md')}</span>`;
+		}
+		return `<span class="sidebar-item-icon"><i class="fa fa-folder"></i></span>`;
+	}
+	
+	// Filter and validate pages
+	const validPages = (pages || []).filter(p => p && p.title);
+	
+	// Filter pages based on same logic as Training workspace:
+	// - For workspace managers (hasAccess): show all pages including hidden ones
+	// - For regular users: filter out hidden public pages
+	// - Exclude "Welcome Workspace" from public pages
+	const hasWorkspaceManagerAccess = hasAccess || false;
+	
+	// Helper function to check if a page should be shown (not hidden)
+	function isPageVisible(page) {
+		// Check is_hidden: treat 0/false/undefined/null as NOT hidden, 1/true/'1' as hidden
+		const isHidden = page.is_hidden === 1 || page.is_hidden === true || page.is_hidden === '1' || page.is_hidden === 'True';
+		return !isHidden;
+	}
+	
+	// Group pages by public/private with proper filtering
+	// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+	// This includes both root pages and child/nested pages
+	const publicPages = validPages.filter(p => {
+		// Check public explicitly (could be 0/1 or boolean)
+		const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+		if (!isPublic) return false;
+		if (p.title === 'Welcome Workspace') return false;
+		
+		// ALWAYS filter out hidden pages (for all users, including Workspace Managers)
+		// This applies to both root pages and child pages (parent_page != null)
+		return isPageVisible(p);
+	});
+	
+	const privatePages = validPages.filter(p => {
+		if (p.public) return false;
+		// Only show private pages that belong to current user
+		return p.for_user === frappe.session.user;
+	});
+	
+	let html = '';
+	
+	// Public Pages Section
+	if (publicPages.length > 0) {
+		html += '<div class="standard-sidebar-label"><span>PUBLIC</span></div>';
+		
+		// Separate root pages (no parent) and child pages (have parent)
+		const rootPages = publicPages.filter(p => !p.parent_page || p.parent_page === '' || p.parent_page === null);
+		const childPages = publicPages.filter(p => p.parent_page && p.parent_page !== '' && p.parent_page !== null);
+		
+		// Render root pages and their children
+		rootPages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, false);
+			
+			// Find child pages for this parent (only show visible/non-hidden children)
+			const children = childPages.filter(child => 
+				child.parent_page === page.title && isPageVisible(child)
+			);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+			
+			// Render child items if any (only visible/non-hidden ones)
+			if (children.length > 0) {
+				children.forEach(function(child) {
+					if (!child.title) return;
+					const childSlug = createSlug(child.title);
+					const childIsActive = currentPath.includes(childSlug);
+					const childTitle = escapeHtml(child.title);
+					const childIconHtml = getIconHtml(child.icon, false);
+					
+					html += `
+						<div class="desk-sidebar-item standard-sidebar-item" style="padding-left: 20px;">
+							<a href="/app/${childSlug}" class="item-anchor" title="${childTitle}">
+								${childIconHtml}
+								<span class="sidebar-item-label">${childTitle}</span>
+							</a>
+						</div>
+					`;
+				});
+			}
+		});
+	}
+	
+	// Private Pages Section
+	if (privatePages.length > 0) {
+		html += '<div class="standard-sidebar-label" style="margin-top: 20px;"><span>PERSONAL</span></div>';
+		privatePages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const indicatorColor = page.indicator_color || 'yellow';
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, true, indicatorColor);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/private/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+		});
+	}
+	
+	$sidebar.html(html || '<div class="text-muted">No workspace pages available</div>');
+}
+
+// Initialize sidebar when Frappe is ready
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Apply page header styles once
+		applyPageHeaderStyles();
+		waitForFrappe(function() {
+			loadWorkspaceSidebar();
+		});
+	});
+});
+
+let currentMonth = null;
+let currentYear = null;
+
+// Wait for jQuery and Frappe
+function waitForJQuery(callback) {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForJQuery(callback);
+		}, 100);
+	}
+}
+
+function waitForFrappe(callback) {
+	if (typeof frappe !== 'undefined' && frappe.call) {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForFrappe(callback);
+		}, 100);
+	}
+}
+
+// Load calendar data
+window.loadCalendar = function() {
+	waitForJQuery(function() {
+		waitForFrappe(function() {
+			const month = $('#month-selector').val();
+			const year = parseInt($('#year-selector').val());
+			currentMonth = month;
+			currentYear = year;
+			
+			// Reload page with new month/year
+			window.location.href = '/training-plan-calendar-view?month=' + encodeURIComponent(month) + '&year=' + year;
+		});
+	});
+};
+
+// Load monthly planning data
+window.loadPlanningData = function() {
+	waitForJQuery(function() {
+		waitForFrappe(function() {
+			// Get month and year from selectors (they should be set from template)
+			let month = $('#month-selector').val();
+			let year = parseInt($('#year-selector').val());
+			
+			// Fallback to template values if selectors are empty
+			if (!month) {
+				month = '{{ month if month is defined else "January" }}';
+			}
+			if (!year || isNaN(year)) {
+				year = parseInt('{{ year if year is defined else 2025 }}');
+			}
+			
+			const calendar_name = '{{ calendar_name if calendar_name is defined else "" }}';
+			
+			$('#planning-content').html('<div class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin"></i> Loading...</div>');
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.training_plan_calendar.get_monthly_planning_data',
+				args: {
+					month: month,
+					year: year
+				},
+				callback: function(r) {
+					if (r && r.message && r.message.success) {
+						displayPlanningDashboard(r.message, calendar_name);
+						// Hide "No training plan calendar found" message if plans exist
+						hideNoCalendarMessage(r.message);
+					} else {
+						$('#planning-content').html('<div class="alert alert-warning">Error loading planning data.</div>');
+						// Show the message if there's an error
+						$('#calendar-info .alert-warning').closest('.card').show();
+					}
+				},
+				error: function(r) {
+					$('#planning-content').html('<div class="alert alert-danger">Error loading planning data. Please try again.</div>');
+				}
+			});
+		});
+	});
+};
+
+// Hide "No training plan calendar found" message if training plans exist
+function hideNoCalendarMessage(data) {
+	const plansByTopic = data.plans_by_topic || {};
+	const needsByTopic = data.needs_by_topic || {};
+	
+	// Check if there are any plans or needs
+	const hasPlans = Object.keys(plansByTopic).length > 0 && 
+		Object.values(plansByTopic).some(plans => plans && plans.length > 0);
+	const hasNeeds = Object.keys(needsByTopic).length > 0;
+	
+	// If there are plans or needs, hide the "No training plan calendar found" message
+	if (hasPlans || hasNeeds) {
+		$('#calendar-info .alert-warning').closest('.card').hide();
+	} else {
+		$('#calendar-info .alert-warning').closest('.card').show();
+	}
+}
+
+function displayPlanningDashboard(data, calendar_name) {
+	const needsByTopic = data.needs_by_topic || {};
+	const plansByTopic = data.plans_by_topic || {};
+	
+	// Get current month and year from selectors
+	const month = $('#month-selector').val() || 'January';
+	const year = parseInt($('#year-selector').val()) || new Date().getFullYear();
+	
+	if (Object.keys(needsByTopic).length === 0) {
+		$('#planning-content').html('<div class="alert alert-info">No approved training needs found for this month.</div>');
+		return;
+	}
+	
+	let html = '<div class="planning-dashboard">';
+	
+	// Iterate through each topic
+	for (const [topicId, topicData] of Object.entries(needsByTopic)) {
+		const employeeCount = topicData.employee_count || 0;
+		const existingPlans = plansByTopic[topicId] || [];
+		const plannedCount = existingPlans.reduce((sum, plan) => sum + (plan.expected_participants || 0), 0);
+		
+		// Use unplanned_count if available (more accurate), otherwise calculate
+		const unplannedCount = topicData.unplanned_count !== undefined ? topicData.unplanned_count : (employeeCount - plannedCount);
+		const remainingCount = Math.max(0, unplannedCount); // Ensure non-negative
+		
+		// Escape topic name and ID for use in HTML
+		const escapedTopicId = String(topicId).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+		const escapedTopicName = String(topicData.topic_name || topicId).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+		const escapedCalendarName = String(calendar_name || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+		
+		html += '<div class="card mb-4 topic-planning-card">';
+		html += '<div class="card-header bg-light">';
+		html += '<div class="row align-items-center">';
+		html += '<div class="col-md-6">';
+		html += '<h6 class="mb-0"><strong>' + (topicData.topic_name || topicId) + '</strong></h6>';
+		if (topicData.training_category) {
+			html += '<span class="badge badge-secondary mr-2">' + topicData.training_category + '</span>';
+		}
+		if (topicData.highest_priority) {
+			html += '<span class="badge badge-' + getPriorityBadgeClass(topicData.highest_priority) + '">' + topicData.highest_priority + '</span>';
+		}
+		html += '</div>';
+		html += '<div class="col-md-6 text-right">';
+		html += '<div class="employee-stats">';
+		html += '<span class="badge badge-info mr-2">Total Employees: ' + employeeCount + '</span>';
+		if (plannedCount > 0) {
+			html += '<span class="badge badge-success mr-2">Planned: ' + plannedCount + '</span>';
+		}
+		if (remainingCount > 0) {
+			html += '<span class="badge badge-warning">Remaining: ' + remainingCount + '</span>';
+		}
+		html += '</div>';
+		html += '</div>';
+		html += '</div>';
+		html += '</div>';
+		
+		html += '<div class="card-body">';
+		
+		// Show existing plans for this topic
+		if (existingPlans.length > 0) {
+			html += '<div class="mb-3">';
+			html += '<strong>Existing Plans:</strong>';
+			html += '<div class="table-responsive mt-2">';
+			html += '<table class="table table-sm table-bordered">';
+			html += '<thead><tr><th>Plan Name</th><th>Status</th><th>Training Date</th><th>Participants</th><th>Batch</th><th>Actions</th></tr></thead>';
+			html += '<tbody>';
+			existingPlans.forEach(function(plan) {
+				html += '<tr>';
+				html += '<td><a href="/app/training-plan/' + plan.plan_name + '">' + plan.plan_name + '</a></td>';
+				html += '<td><span class="badge badge-' + getStatusBadgeClass(plan.plan_status) + '">' + plan.plan_status + '</span></td>';
+				html += '<td>' + (plan.training_date || '-') + '</td>';
+				html += '<td>' + plan.expected_participants + '</td>';
+				html += '<td>' + (plan.batch_number ? 'Batch ' + plan.batch_number : '-') + '</td>';
+				html += '<td><a href="/app/training-plan/' + plan.plan_name + '" class="btn btn-xs btn-primary">View</a></td>';
+				html += '</tr>';
+			});
+			html += '</tbody></table>';
+			html += '</div>';
+			html += '</div>';
+		}
+		
+		// Create plan button
+		html += '<div class="d-flex justify-content-between align-items-center">';
+		html += '<div>';
+		html += '<small class="text-muted">';
+		html += 'Employees: ' + employeeCount;
+		if (topicData.departments && topicData.departments.length > 0) {
+			html += ' | Departments: ' + topicData.departments.join(', ');
+		}
+		html += '</small>';
+		html += '</div>';
+		html += '<div>';
+		// Always show Create Plan button if there are any pending training needs (remainingCount > 0)
+		// This allows users to create additional plans/batches for remaining needs on different dates
+		// Also show if there are any unplanned needs (more accurate check)
+		const hasUnplannedNeeds = (topicData.unplanned_count !== undefined && topicData.unplanned_count > 0) || remainingCount > 0;
+		if (hasUnplannedNeeds) {
+			html += '<button class="btn btn-primary btn-sm" onclick="createPlanForTopic(\'' + escapedTopicId + '\', \'' + escapedTopicName + '\', ' + remainingCount + ', ' + employeeCount + ', \'' + escapedCalendarName + '\')">';
+			html += '<i class="fa fa-plus"></i> Create Plan';
+			if (existingPlans.length > 0) {
+				html += ' (Batch ' + (existingPlans.length + 1) + ' - ' + remainingCount + ' remaining)';
+			} else {
+				html += ' (' + remainingCount + ' employees)';
+			}
+			html += '</button>';
+		} else if (existingPlans.length === 0 && employeeCount > 0) {
+			// Show button if no plans exist yet but there are training needs
+			html += '<button class="btn btn-primary btn-sm" onclick="createPlanForTopic(\'' + escapedTopicId + '\', \'' + escapedTopicName + '\', ' + employeeCount + ', ' + employeeCount + ', \'' + escapedCalendarName + '\')">';
+			html += '<i class="fa fa-plus"></i> Create Plan';
+			html += ' (' + employeeCount + ' employees)';
+			html += '</button>';
+		} else {
+			html += '<span class="text-success"><i class="fa fa-check"></i> All employees planned</span>';
+		}
+		html += '</div>';
+		html += '</div>';
+		
+		html += '</div>'; // card-body
+		html += '</div>'; // card
+	}
+	
+	html += '</div>';
+	$('#planning-content').html(html);
+}
+
+function getPriorityBadgeClass(priority) {
+	const classes = {
+		'Urgent': 'danger',
+		'High': 'warning',
+		'Medium': 'info',
+		'Low': 'secondary'
+	};
+	return classes[priority] || 'secondary';
+}
+
+function getStatusBadgeClass(status) {
+	const classes = {
+		'Approved': 'success',
+		'Draft': 'secondary',
+		'Pending Approval': 'warning',
+		'In Progress': 'info',
+		'Completed': 'primary',
+		'Cancelled': 'danger'
+	};
+	return classes[status] || 'secondary';
+}
+
+function createPlanForTopic(topicId, topicName, remainingCount, totalCount, calendarName) {
+	// Clean up any leftover blur classes and styles from previous modal interactions
+	$('.modal').removeClass('modal-blurred');
+	$('.modal').css({
+		'pointer-events': 'auto',
+		'filter': 'none',
+		'-webkit-filter': 'none'
+	});
+	$('.modal .modal-content').css({
+		'opacity': '1',
+		'filter': 'none',
+		'-webkit-filter': 'none'
+	});
+	$('.modal .modal-dialog').css({
+		'filter': 'none',
+		'-webkit-filter': 'none'
+	});
+	
+	const month = $('#month-selector').val();
+	const year = parseInt($('#year-selector').val());
+	
+	// Get training needs for this topic
+	frappe.call({
+		method: 'peoplenext.peoplenext.api.training_plan_calendar.get_monthly_planning_data',
+		args: {
+			month: month,
+			year: year
+		},
+		callback: function(r) {
+			if (r && r.message && r.message.success) {
+				const needsByTopic = r.message.needs_by_topic || {};
+				const topicData = needsByTopic[topicId];
+				
+				if (!topicData || !topicData.employees || topicData.employees.length === 0) {
+					frappe.msgprint({
+						message: "No training needs found for this topic",
+						indicator: "orange"
+					});
+					return;
+				}
+				
+				// Show dialog to create training plan
+				showCreatePlanDialog(topicId, topicName, topicData, month, year);
+			} else {
+				frappe.msgprint({
+					message: "Error loading training needs",
+					indicator: "red"
+				});
+			}
+		}
+	});
+}
+
+function showCreatePlanDialog(topicId, topicName, topicData, month, year) {
+	// Calculate default dates
+	const months = {
+		"January": 1, "February": 2, "March": 3, "April": 4,
+		"May": 5, "June": 6, "July": 7, "August": 8,
+		"September": 9, "October": 10, "November": 11, "December": 12
+	};
+	const monthIndex = months[month] || 1;
+	const fromDate = new Date(year, monthIndex - 1, 1);
+	const toDate = new Date(year, monthIndex, 0);
+	const formatDate = function(date) {
+		const y = date.getFullYear();
+		const m = String(date.getMonth() + 1).padStart(2, '0');
+		const d = String(date.getDate()).padStart(2, '0');
+		return y + '-' + m + '-' + d;
+	};
+	const defaultFromDate = formatDate(fromDate);
+	const defaultToDate = formatDate(toDate);
+	
+	// Create Bootstrap modal
+	const modalId = 'create-plan-modal-' + Date.now();
+	// Escape HTML to prevent XSS and template literal issues
+	const escapeHtml = function(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	};
+	
+	const escapedTopicName = escapeHtml(topicName);
+	const escapedTopicId = escapeHtml(topicId);
+	const escapedMonth = escapeHtml(month);
+	const escapedYear = escapeHtml(String(year));
+	const escapedDefaultFromDate = escapeHtml(defaultFromDate);
+	const escapedDefaultToDate = escapeHtml(defaultToDate);
+	
+	const modalHtml = '<div class="modal fade" id="' + modalId + '" tabindex="-1" role="dialog">' +
+		'<div class="modal-dialog modal-lg" role="document">' +
+		'<div class="modal-content training-plan-modal">' +
+		'<div class="modal-header training-plan-modal-header">' +
+		'<h5 class="modal-title"><i class="fa fa-calendar-plus-o"></i> Create Training Plan: <strong>' + escapedTopicName + '</strong></h5>' +
+		'<button type="button" class="close" data-dismiss="modal" aria-label="Close">' +
+		'<span aria-hidden="true">&times;</span>' +
+		'</button>' +
+		'</div>' +
+		'<div class="modal-body" style="max-height: 70vh; overflow-y: auto;">' +
+		'<form id="' + modalId + '-form">' +
+		'<div class="form-group">' +
+		'<label>Plan Month</label>' +
+		'<input type="text" class="form-control" value="' + escapedMonth + '" readonly>' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Plan Year</label>' +
+		'<input type="number" class="form-control" value="' + escapedYear + '" readonly>' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Training Topic <span class="text-danger">*</span></label>' +
+		'<input type="text" class="form-control" id="' + modalId + '-training_topic" value="' + escapedTopicId + '" required>' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Category</label>' +
+		'<select class="form-control" id="' + modalId + '-training_category">' +
+		'<option value="">Select Category</option>' +
+		'<option value="Technical">Technical</option>' +
+		'<option value="Managerial">Managerial</option>' +
+		'<option value="EHS">EHS</option>' +
+		'<option value="Legal">Legal</option>' +
+		'<option value="Behavioral">Behavioral</option>' +
+		'</select>' +
+		'</div>' +
+		'<hr>' +
+		'<h6>Training Details</h6>' +
+		'<div class="form-group">' +
+		'<label>Training From Date <span class="text-danger">*</span></label>' +
+		'<input type="date" class="form-control" id="' + modalId + '-training_date" value="' + escapedDefaultFromDate + '" required>' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Training To Date <span class="text-danger">*</span></label>' +
+		'<input type="date" class="form-control" id="' + modalId + '-training_to_date" value="' + escapedDefaultToDate + '" required>' +
+		'</div>' +
+		'<div class="row">' +
+		'<div class="col-md-6">' +
+		'<div class="form-group">' +
+		'<label>Time From</label>' +
+		'<input type="time" class="form-control" id="' + modalId + '-training_time_from">' +
+		'</div>' +
+		'</div>' +
+		'<div class="col-md-6">' +
+		'<div class="form-group">' +
+		'<label>Time To</label>' +
+		'<input type="time" class="form-control" id="' + modalId + '-training_time_to">' +
+		'</div>' +
+		'</div>' +
+		'</div>' +
+		'<div class="row">' +
+		'<div class="col-md-6">' +
+		'<div class="form-group">' +
+		'<label>Duration (Hours)</label>' +
+		'<input type="number" step="0.1" class="form-control" id="' + modalId + '-duration_hours">' +
+		'</div>' +
+		'</div>' +
+		'<div class="col-md-6">' +
+		'<div class="form-group">' +
+		'<label>Batch Number</label>' +
+		'<input type="number" class="form-control" id="' + modalId + '-batch_number" placeholder="e.g., 1, 2, 3">' +
+		'</div>' +
+		'</div>' +
+		'</div>' +
+		'<hr>' +
+		'<h6>Trainer & Venue</h6>' +
+		'<div class="form-group">' +
+		'<label>Trainer/Faculty Name</label>' +
+		'<input type="text" class="form-control" id="' + modalId + '-trainer_name">' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Trainer Type</label>' +
+		'<select class="form-control" id="' + modalId + '-trainer_type">' +
+		'<option value="">Select Type</option>' +
+		'<option value="Internal">Internal</option>' +
+		'<option value="External">External</option>' +
+		'</select>' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Department</label>' +
+		'<input type="text" class="form-control" id="' + modalId + '-department" value="">' +
+		'</div>' +
+		'<div class="form-group">' +
+		'<label>Venue</label>' +
+		'<input type="text" class="form-control" id="' + modalId + '-venue">' +
+		'</div>' +
+		'<hr>' +
+		'<h6>Participants</h6>' +
+		'<div class="form-group">' +
+		'<label>Training Needs <span class="text-danger">*</span></label>' +
+		'<input type="text" class="form-control" id="' + modalId + '-training_needs" readonly style="cursor: pointer;" placeholder="Click to select training needs" required>' +
+		'<small class="form-text text-muted">Click to select training needs</small>' +
+		'</div>' +
+		'<div id="' + modalId + '-selected_needs_display"></div>' +
+		'</form>' +
+		'</div>' +
+		'<div class="modal-footer">' +
+		'<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>' +
+		'<button type="button" class="btn btn-primary" id="' + modalId + '-create-btn">Create Plan</button>' +
+		'</div>' +
+		'</div>' +
+		'</div>' +
+		'</div>';
+	
+	// Remove existing modal if any
+	$('#' + modalId).remove();
+	
+	// Clean up any leftover blur classes and styles from previous modals
+	$('.modal').removeClass('modal-blurred');
+	$('.modal').css({
+		'pointer-events': '',
+		'filter': '',
+		'-webkit-filter': ''
+	});
+	$('.modal .modal-content').css({
+		'opacity': '',
+		'filter': '',
+		'-webkit-filter': ''
+	});
+	
+	// Add modal to body
+	$('body').append(modalHtml);
+	const $modal = $('#' + modalId);
+	
+	// Ensure modal starts without blur and is fully interactive
+	$modal.removeClass('modal-blurred');
+	$modal.css({
+		'pointer-events': 'auto',
+		'z-index': '1050',
+		'filter': 'none',
+		'-webkit-filter': 'none'
+	});
+	$modal.find('.modal-content').css({
+		'opacity': '1',
+		'filter': 'none',
+		'-webkit-filter': 'none'
+	});
+	
+	// Set default values after modal is created
+	if (topicData.training_category) {
+		$modal.find('#' + modalId + '-training_category').val(topicData.training_category);
+	}
+	if (topicData.departments && topicData.departments.length > 0) {
+		$modal.find('#' + modalId + '-department').val(topicData.departments[0]);
+	}
+	
+	// Make training_needs field clickable
+	$modal.find('#' + modalId + '-training_needs').on('click', function() {
+		showTrainingNeedSelectionDialogBootstrap(topicData, modalId);
+	});
+	
+	// Handle create button
+	$modal.find('#' + modalId + '-create-btn').on('click', function() {
+		const form = $('#' + modalId + '-form')[0];
+		if (!form.checkValidity()) {
+			form.reportValidity();
+			return;
+		}
+		
+		const trainingNeeds = $('#' + modalId + '-training_needs').val();
+		if (!trainingNeeds || trainingNeeds.trim() === "") {
+			alert("Please select at least one training need");
+			return;
+		}
+		
+		// Parse selected training needs
+		const selectedNeedIds = trainingNeeds.split(',').map(id => id.trim()).filter(id => id);
+		
+		// Get form values
+		const values = {
+			training_topic: $('#' + modalId + '-training_topic').val(),
+			training_category: $('#' + modalId + '-training_category').val(),
+			training_date: $('#' + modalId + '-training_date').val(),
+			training_to_date: $('#' + modalId + '-training_to_date').val(),
+			training_time_from: $('#' + modalId + '-training_time_from').val(),
+			training_time_to: $('#' + modalId + '-training_time_to').val(),
+			duration_hours: $('#' + modalId + '-duration_hours').val(),
+			batch_number: $('#' + modalId + '-batch_number').val(),
+			trainer_name: $('#' + modalId + '-trainer_name').val(),
+			trainer_type: $('#' + modalId + '-trainer_type').val(),
+			department: $('#' + modalId + '-department').val(),
+			venue: $('#' + modalId + '-venue').val()
+		};
+		
+		// Create training plan
+		if (typeof frappe !== 'undefined' && frappe.call) {
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.training_plan.create_training_plan_from_dashboard',
+				args: {
+					plan_month: month,
+					plan_year: year,
+					training_topic: values.training_topic,
+					training_category: values.training_category,
+					training_date: values.training_date,
+					training_to_date: values.training_to_date,
+					training_time_from: values.training_time_from,
+					training_time_to: values.training_time_to,
+					duration_hours: values.duration_hours,
+					batch_number: values.batch_number,
+					trainer_name: values.trainer_name,
+					trainer_type: values.trainer_type,
+					department: values.department,
+					venue: values.venue,
+					training_needs: selectedNeedIds
+				},
+				callback: function(r) {
+					if (r && r.message && r.message.success) {
+						alert("Training plan created successfully");
+						$modal.modal('hide');
+						$modal.remove();
+						// Reload planning data
+						window.loadPlanningData();
+						// Optionally open the created plan
+						if (r.message.plan_name) {
+							setTimeout(function() {
+								window.open('/app/training-plan/' + r.message.plan_name, '_blank');
+							}, 1000);
+						}
+					} else {
+						alert("Error creating training plan: " + (r.message && r.message.error || "Unknown error"));
+					}
+				}
+			});
+		} else {
+			alert("Frappe API not available. Please refresh the page.");
+		}
+	});
+	
+	// Ensure modal is interactive when shown
+	$modal.on('shown.bs.modal', function() {
+		// Remove any blur classes that might have been applied
+		$modal.removeClass('modal-blurred');
+		// Explicitly remove all blur-related styles
+		$modal.css({
+			'pointer-events': 'auto',
+			'z-index': '1050',
+			'filter': 'none',
+			'-webkit-filter': 'none',
+			'display': 'block'
+		});
+		// Ensure modal content is fully visible and unblurred
+		$modal.find('.modal-content').css({
+			'opacity': '1',
+			'filter': 'none',
+			'-webkit-filter': 'none'
+		});
+		// Also ensure modal-dialog is unblurred
+		$modal.find('.modal-dialog').css({
+			'filter': 'none',
+			'-webkit-filter': 'none'
+		});
+		
+		// Ensure backdrop is properly positioned
+		const $backdrops = $('.modal-backdrop');
+		if ($backdrops.length > 0) {
+			$backdrops.css('z-index', '1040');
+		}
+		
+		// Set focus to first input field for better UX
+		setTimeout(function() {
+			const $firstInput = $modal.find('input:not([readonly]):first, select:first, textarea:first');
+			if ($firstInput.length) {
+				$firstInput.focus();
+			} else {
+				$modal.focus();
+			}
+		}, 100);
+	});
+	
+	// Show modal
+	$modal.modal('show');
+	
+	// Clean up on close
+	$modal.on('hidden.bs.modal', function() {
+		// Remove blur class before removing modal
+		$modal.removeClass('modal-blurred');
+		$modal.css('pointer-events', '');
+		$modal.remove();
+	});
+}
+
+function showTrainingNeedSelectionDialogBootstrap(topicData, parentModalId) {
+	const employees = topicData.employees || [];
+	
+	// Create Bootstrap modal for selection
+	const selectionModalId = 'select-needs-modal-' + Date.now();
+	let html = '<div class="employee-selection-container" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;">';
+	html += '<div class="mb-2">';
+	html += '<button type="button" class="btn btn-xs btn-primary" onclick="window.select_all_needs_' + selectionModalId + '()">Select All</button> ';
+	html += '<button type="button" class="btn btn-xs btn-secondary" onclick="window.deselect_all_needs_' + selectionModalId + '()">Deselect All</button>';
+	html += '</div>';
+	html += '<div class="row">';
+	
+	employees.forEach(function(emp) {
+		html += '<div class="col-md-6 mb-2">';
+		html += '<label class="checkbox-inline">';
+		html += '<input type="checkbox" class="need-checkbox-' + selectionModalId + '" ';
+		html += 'data-need-id="' + emp.need_id + '" ';
+		html += 'checked> ';
+		html += (emp.employee_name || emp.employee || 'N/A') + ' (' + (emp.department || 'N/A') + ')';
+		html += '</label>';
+		html += '</div>';
+	});
+	
+	html += '</div></div>';
+	
+	const modalHtml = '<div class="modal fade" id="' + selectionModalId + '" tabindex="-1" role="dialog">' +
+		'<div class="modal-dialog" role="document">' +
+		'<div class="modal-content training-plan-modal">' +
+		'<div class="modal-header training-plan-modal-header">' +
+		'<h5 class="modal-title"><i class="fa fa-users"></i> Select Training Needs</h5>' +
+		'<button type="button" class="close" data-dismiss="modal" aria-label="Close">' +
+		'<span aria-hidden="true">&times;</span>' +
+		'</button>' +
+		'</div>' +
+		'<div class="modal-body">' +
+		'<div class="alert alert-info">' +
+		'<strong>Total Employees:</strong> ' + employees.length + '<br>' +
+		'Select training needs to include in this plan.' +
+		'</div>' +
+		html +
+		'</div>' +
+		'<div class="modal-footer">' +
+		'<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>' +
+		'<button type="button" class="btn btn-primary" id="' + selectionModalId + '-select-btn">Select</button>' +
+		'</div>' +
+		'</div>' +
+		'</div>' +
+		'</div>';
+	
+	// Remove existing modal if any
+	$('#' + selectionModalId).remove();
+	
+	// Add modal to body
+	$('body').append(modalHtml);
+	const $selectionModal = $('#' + selectionModalId);
+	
+	// Blur the parent modal when this modal opens
+	const $parentModal = $('#' + parentModalId);
+	if ($parentModal.length) {
+		$parentModal.addClass('modal-blurred');
+	}
+	
+	// Add helper functions
+	window['select_all_needs_' + selectionModalId] = function() {
+		$('.need-checkbox-' + selectionModalId).prop('checked', true);
+	};
+	
+	window['deselect_all_needs_' + selectionModalId] = function() {
+		$('.need-checkbox-' + selectionModalId).prop('checked', false);
+	};
+	
+	// Handle select button
+	$selectionModal.find('#' + selectionModalId + '-select-btn').on('click', function() {
+		const selectedNeeds = [];
+		$('.need-checkbox-' + selectionModalId + ':checked').each(function() {
+			selectedNeeds.push($(this).data('need-id'));
+		});
+		
+		if (selectedNeeds.length === 0) {
+			alert("Please select at least one training need");
+			return;
+		}
+		
+		// Update parent modal
+		$('#' + parentModalId + '-training_needs').val(selectedNeeds.join(','));
+		
+		// Update display
+		let displayHtml = '<div class="selected-needs-list" style="max-height: 150px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-top: 10px;">';
+		displayHtml += '<strong>Selected Training Needs (' + selectedNeeds.length + '):</strong><br>';
+		selectedNeeds.forEach(function(needId) {
+			const emp = employees.find(e => e.need_id === needId);
+			if (emp) {
+				displayHtml += '<span class="badge badge-primary mr-1 mb-1">' + (emp.employee_name || emp.employee) + '</span>';
+			}
+		});
+		displayHtml += '</div>';
+		$('#' + parentModalId + '-selected_needs_display').html(displayHtml);
+		
+		// Remove blur from parent modal immediately before hiding
+		const $parentModal = $('#' + parentModalId);
+		if ($parentModal.length) {
+			$parentModal.removeClass('modal-blurred');
+			$parentModal.css({
+				'filter': 'none',
+				'-webkit-filter': 'none',
+				'pointer-events': 'auto'
+			});
+			$parentModal.find('.modal-content').css({
+				'opacity': '1',
+				'filter': 'none',
+				'-webkit-filter': 'none'
+			});
+		}
+		
+		$selectionModal.modal('hide');
+	});
+	
+	// Function to remove blur from parent modal and ensure it's interactive
+	function removeParentBlur() {
+		const $parentModal = $('#' + parentModalId);
+		if ($parentModal.length) {
+			$parentModal.removeClass('modal-blurred');
+			// Force re-enable pointer events and remove all blur filters
+			$parentModal.css({
+				'pointer-events': 'auto',
+				'filter': 'none',
+				'-webkit-filter': 'none',
+				'z-index': '1050',
+				'display': 'block'
+			});
+			// Ensure modal content is fully visible and unblurred
+			$parentModal.find('.modal-content').css({
+				'opacity': '1',
+				'filter': 'none',
+				'-webkit-filter': 'none'
+			});
+			$parentModal.find('.modal-dialog').css({
+				'filter': 'none',
+				'-webkit-filter': 'none'
+			});
+			
+			// Ensure parent modal backdrop is properly positioned
+			// Find the backdrop for the parent modal (should be the first one if nested)
+			const $backdrops = $('.modal-backdrop');
+			if ($backdrops.length > 0) {
+				// The parent modal backdrop should be the first one (lower z-index)
+				$backdrops.first().css('z-index', '1040');
+			}
+			
+			// Re-show the parent modal if it was hidden
+			if (!$parentModal.hasClass('show')) {
+				$parentModal.addClass('show');
+			}
+			
+			// Restore focus to parent modal
+			setTimeout(function() {
+				$parentModal.focus();
+				// Focus on the training needs input field for better UX
+				const $trainingNeedsInput = $parentModal.find('#' + parentModalId + '-training_needs');
+				if ($trainingNeedsInput.length) {
+					$trainingNeedsInput.focus();
+				}
+			}, 100);
+		}
+	}
+	
+	// Handle Cancel button and close button
+	$selectionModal.find('[data-dismiss="modal"]').on('click', function() {
+		removeParentBlur();
+	});
+	
+	// Show modal with higher z-index to ensure it appears above parent modal
+	$selectionModal.css('z-index', '1060');
+	
+	// Adjust backdrop z-index to be above parent modal but below selection modal
+	$selectionModal.on('shown.bs.modal', function() {
+		// Ensure selection modal backdrop is above parent modal
+		const $backdrops = $('.modal-backdrop');
+		if ($backdrops.length > 1) {
+			// Last backdrop is for selection modal, should be highest
+			$backdrops.last().css('z-index', '1059');
+			// First backdrop is for parent modal, should be lower
+			$backdrops.first().css('z-index', '1040');
+		} else if ($backdrops.length === 1) {
+			// Only one backdrop, make it for selection modal
+			$backdrops.css('z-index', '1059');
+		}
+	});
+	
+	$selectionModal.modal('show');
+	
+	// Clean up on close - remove blur from parent modal and restore it to active state
+	$selectionModal.on('hidden.bs.modal', function() {
+		// Remove blur from parent modal (in case it wasn't removed earlier)
+		removeParentBlur();
+		
+		// Ensure parent modal is active and on top
+		const $parentModal = $('#' + parentModalId);
+		if ($parentModal.length && $parentModal.hasClass('show')) {
+			// Bring parent modal to front
+			$parentModal.css('z-index', '1050');
+			
+			// Ensure parent modal backdrop is properly positioned
+			const $backdrops = $('.modal-backdrop');
+			if ($backdrops.length > 0) {
+				// After selection modal closes, only parent backdrop should remain
+				$backdrops.css('z-index', '1040');
+			}
+			
+			// Re-enable body scroll if needed (Bootstrap handles this, but ensure it's correct)
+			if ($('.modal.show').length === 1) {
+				$('body').addClass('modal-open');
+			}
+		}
+		
+		// Remove selection modal from DOM after animation completes
+		setTimeout(function() {
+			$selectionModal.remove();
+			// Ensure parent modal is still active after cleanup
+			if ($parentModal.length) {
+				$parentModal.css('z-index', '1050');
+			}
+		}, 300);
+	});
+}
+
+function showTrainingNeedSelectionDialog(topicData, parentDialog) {
+	// Legacy function - redirect to Bootstrap version
+	showTrainingNeedSelectionDialogBootstrap(topicData, 'legacy-dialog');
+}
+
+// Flag to prevent infinite loops
+let isApplyingStyles = false;
+let stylesApplied = false;
+
+// Ensure page header styling is applied - using setAttribute for maximum force
+function applyPageHeaderStyles() {
+	// Prevent infinite loops
+	if (isApplyingStyles) {
+		return;
+	}
+	
+	// Try multiple methods to ensure styles are applied
+	const header = document.getElementById('custom-page-header');
+	const title = document.getElementById('custom-page-title');
+	
+	if (!header) {
+		return;
+	}
+	
+	// Check if styles are already correctly applied
+	const computedBg = window.getComputedStyle(header).background || window.getComputedStyle(header).backgroundImage;
+	if (stylesApplied && computedBg && (computedBg.includes('667eea') || computedBg.includes('764ba2'))) {
+		return; // Styles already applied correctly
+	}
+	
+	isApplyingStyles = true;
+	
+	// Method 1: setAttribute with !important (highest priority)
+	const headerStyle = 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;';
+	header.setAttribute('style', headerStyle);
+	
+	// Method 2: Direct style property (overrides inline styles)
+	header.style.setProperty('background', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+	header.style.setProperty('background-color', '#667eea', 'important');
+	header.style.setProperty('background-image', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+	header.style.setProperty('padding', '20px 30px', 'important');
+	header.style.setProperty('border-radius', '8px', 'important');
+	header.style.setProperty('box-shadow', '0 2px 4px rgba(0,0,0,0.1)', 'important');
+	header.style.setProperty('border', 'none', 'important');
+	header.style.setProperty('margin-bottom', '20px', 'important');
+	
+	// Method 3: jQuery as fallback
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		$('#custom-page-header, .custom-purple-header').css({
+			'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+			'background-color': '#667eea',
+			'background-image': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+			'padding': '20px 30px',
+			'border-radius': '8px',
+			'box-shadow': '0 2px 4px rgba(0,0,0,0.1)',
+			'border': 'none',
+			'margin-bottom': '20px'
+		});
+	}
+	
+	if (title) {
+		// Method 1: setAttribute with !important
+		title.setAttribute('style', 'color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;');
+		
+		// Method 2: Direct style property with important
+		title.style.setProperty('color', 'white', 'important');
+		title.style.setProperty('margin', '0', 'important');
+		title.style.setProperty('font-size', '24px', 'important');
+		title.style.setProperty('font-weight', '600', 'important');
+		
+		// Method 3: jQuery as fallback
+		if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+			$('#custom-page-title, .custom-purple-title').css({
+				'color': 'white',
+				'margin': '0',
+				'font-size': '24px',
+				'font-weight': '600'
+			});
+		}
+	}
+	
+	stylesApplied = true;
+	isApplyingStyles = false;
+}
+
+// Load planning data on page load
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Apply page header styles immediately and a few times to ensure it sticks
+		applyPageHeaderStyles();
+		setTimeout(applyPageHeaderStyles, 100);
+		setTimeout(applyPageHeaderStyles, 500);
+		setTimeout(applyPageHeaderStyles, 1000);
+		
+		// Get month and year from URL parameters or use defaults
+		const urlParams = new URLSearchParams(window.location.search);
+		let templateMonth = urlParams.get('month') || '{{ month if month is defined else "January" }}';
+		let templateYear = urlParams.get('year') || '{{ year if year is defined else 2025 }}';
+		
+		// Ensure we have valid values
+		if (!templateMonth || templateMonth === '{{ month if month is defined else "January" }}') {
+			templateMonth = 'January';
+		}
+		if (!templateYear || isNaN(parseInt(templateYear))) {
+			templateYear = new Date().getFullYear();
+		} else {
+			templateYear = parseInt(templateYear);
+		}
+		
+		// Set selectors
+		$('#month-selector').val(templateMonth);
+		$('#year-selector').val(templateYear);
+		
+		waitForFrappe(function() {
+			// Load planning data
+			window.loadPlanningData();
+			// Apply styles once more after data loads
+			setTimeout(applyPageHeaderStyles, 500);
+		});
+	});
+});
+</script>
+
+<style>
+	/* Adjust main content area */
+	.page-content-wrapper {
+		padding-top: 0 !important;
+	}
+	
+	.workspace-page-layout {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.layout-main-section {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.container-fluid {
+		max-width: 100% !important;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	
+	/* Page Header - Purple Gradient - Maximum Specificity with ID and Class */
+	#custom-page-header,
+	.custom-purple-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .custom-purple-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header,
+	.layout-main-section .container-fluid .row .col-12 .page-header,
+	.layout-main-section .container-fluid .page-header,
+	.container-fluid .row .col-12 .page-header,
+	.container-fluid .page-header,
+	.layout-main-section .page-header,
+	.page-header {
+		margin-bottom: 20px !important;
+		padding: 20px 30px !important;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+	}
+	
+	/* Override any inline styles */
+	#custom-page-header[style],
+	.custom-purple-header[style],
+	.page-header[style] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	}
+	
+	/* Page Title - White Text - Maximum Specificity with ID and Class */
+	#custom-page-title,
+	.custom-purple-title,
+	#custom-page-header #custom-page-title,
+	#custom-page-header .custom-purple-title,
+	.custom-purple-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+	.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.layout-main-section .container-fluid .page-header .page-title,
+	.container-fluid .row .col-12 .page-header .page-title,
+	.container-fluid .page-header .page-title,
+	.layout-main-section .page-header .page-title,
+	.page-header .page-title,
+	.page-header h1.page-title,
+	.page-header h1,
+	.page-title {
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+		color: white !important;
+	}
+	
+	/* Override any inline styles on title */
+	#custom-page-title[style],
+	.custom-purple-title[style],
+	.page-title[style],
+	.page-header h1[style] {
+		color: white !important;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.page-actions .btn {
+		margin-left: 5px;
+	}
+	
+	.desk-sidebar .standard-sidebar-label {
+		font-size: 11px;
+		color: #888;
+		text-transform: uppercase;
+		margin-top: 20px;
+		margin-bottom: 5px;
+		padding: 0 10px;
+	}
+	
+	.desk-sidebar-item {
+		margin-bottom: 2px;
+	}
+	
+	.desk-sidebar-item .item-anchor {
+		display: flex;
+		align-items: center;
+		padding: 8px 10px;
+		color: #333;
+		text-decoration: none;
+		border-radius: 5px;
+		transition: background-color 0.2s ease;
+	}
+	
+	.desk-sidebar-item .item-anchor:hover {
+		background-color: #e9ecef;
+	}
+	
+	.desk-sidebar-item.selected .item-anchor {
+		background-color: #e0e0e0;
+		font-weight: bold;
+	}
+	
+	.sidebar-item-icon {
+		margin-right: 10px;
+		font-size: 16px;
+		width: 20px;
+		text-align: center;
+	}
+	
+	.sidebar-item-label {
+		font-size: 14px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	
+	/* Indicator for private pages */
+	.sidebar-item-icon .indicator {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background-color: #ccc;
+	}
+	
+	.sidebar-item-icon .indicator.red { background-color: #dc3545; }
+	.sidebar-item-icon .indicator.green { background-color: #28a745; }
+	.sidebar-item-icon .indicator.blue { background-color: #007bff; }
+	.sidebar-item-icon .indicator.yellow { background-color: #ffc107; }
+	.sidebar-item-icon .indicator.orange { background-color: #fd7e14; }
+	.sidebar-item-icon .indicator.purple { background-color: #6f42c1; }
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+		border-radius: 8px;
+		border: none;
+		background: white;
+	}
+	
+	.card-header {
+		background-color: #f8f9fa;
+		border-bottom: 1px solid #dee2e6;
+		padding: 15px;
+		font-weight: 600;
+		border-radius: 8px 8px 0 0;
+	}
+	
+	.card-header h5 {
+		margin: 0;
+		font-weight: 600;
+		font-size: 1.1rem;
+		color: #333;
+	}
+	
+	.card-body {
+		padding: 20px;
+	}
+	
+	.category-header {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+	}
+	
+	.category-header h4 {
+		color: white;
+	}
+	
+	.category-header .badge {
+		background-color: rgba(255, 255, 255, 0.2);
+		color: white;
+	}
+	
+	.stat-card {
+		padding: 20px;
+		transition: transform 0.2s ease;
+	}
+	
+	.stat-card:hover {
+		transform: translateY(-2px);
+	}
+	
+	.stat-card h3 {
+		margin: 0;
+		font-size: 32px;
+		font-weight: bold;
+		line-height: 1.2;
+	}
+	
+	.stat-card p {
+		margin: 10px 0 0 0;
+		font-size: 14px;
+		color: #6c757d;
+	}
+	
+	.table th {
+		background-color: #f8f9fa;
+		font-weight: 600;
+		font-size: 12px;
+	}
+	
+	.table td {
+		font-size: 12px;
+		vertical-align: middle;
+	}
+	
+	.badge {
+		padding: 5px 10px;
+		font-size: 11px;
+	}
+	
+	.table-responsive {
+		max-height: 600px;
+		overflow-y: auto;
+	}
+	
+	.topic-planning-card {
+		border-left: 4px solid #667eea;
+	}
+	
+	.topic-planning-card .card-header {
+		background-color: #f8f9fa !important;
+		border-bottom: 1px solid #dee2e6;
+	}
+	
+	.employee-stats {
+		font-size: 0.9em;
+	}
+	
+	.planning-dashboard {
+		max-height: 800px;
+		overflow-y: auto;
+	}
+	
+	.alert {
+		border-radius: 8px;
+		border: none;
+		padding: 15px 20px;
+	}
+	
+	.alert-warning {
+		background-color: #fff3cd;
+		color: #856404;
+		border-left: 4px solid #ffc107;
+	}
+	
+	.alert-info {
+		background-color: #d1ecf1;
+		color: #0c5460;
+		border-left: 4px solid #17a2b8;
+	}
+	
+	.form-control {
+		border-radius: 4px;
+		border: 1px solid #ced4da;
+		padding: 8px 12px;
+		font-size: 14px;
+	}
+	
+	.form-control:focus {
+		border-color: #667eea;
+		box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+	}
+	
+	.btn {
+		border-radius: 4px;
+		padding: 8px 16px;
+		font-weight: 500;
+		transition: all 0.2s ease;
+	}
+	
+	.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		border: none !important;
+		color: white !important;
+		transition: all 0.3s ease;
+	}
+	
+	.btn-primary:hover {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+		color: white !important;
+	}
+	
+	.btn-primary:focus,
+	.btn-primary:active {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		color: white !important;
+		box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+	}
+	
+	.btn-secondary {
+		background-color: #6c757d;
+		border-color: #6c757d;
+	}
+	
+	.btn-secondary:hover {
+		background-color: #5a6268;
+		border-color: #5a6268;
+	}
+	
+	.btn-sm {
+		padding: 6px 12px;
+		font-size: 13px;
+	}
+	
+	@media (max-width: 768px) {
+		.page-actions {
+			margin-top: 10px;
+		}
+		
+		.page-actions .btn {
+			display: block;
+			width: 100%;
+			margin: 5px 0;
+		}
+		
+		.stat-card {
+			padding: 15px;
+		}
+		
+		.stat-card h3 {
+			font-size: 24px;
+		}
+		
+		.card-body {
+			padding: 15px;
+		}
+	}
+
+/* Training Plan Modal Styling */
+.training-plan-modal {
+	border: none;
+	border-radius: 8px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+	overflow: hidden;
+}
+
+.training-plan-modal-header {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	color: #ffffff !important;
+	padding: 20px 25px;
+	border-bottom: none;
+	border-radius: 0;
+}
+
+.training-plan-modal-header .modal-title {
+	color: #ffffff !important;
+	font-size: 1.25rem;
+	font-weight: 600;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.training-plan-modal-header .modal-title,
+.training-plan-modal-header .modal-title * {
+	color: #ffffff !important;
+}
+
+.training-plan-modal-header .modal-title i {
+	font-size: 1.3rem;
+	opacity: 0.9;
+	color: #ffffff !important;
+}
+
+.training-plan-modal-header .modal-title strong {
+	font-weight: 700;
+	color: #ffffff !important;
+}
+
+.training-plan-modal-header .close {
+	color: #ffffff;
+	opacity: 0.9;
+	font-size: 1.5rem;
+	font-weight: 300;
+	text-shadow: none;
+	transition: opacity 0.3s ease;
+	margin-top: -5px;
+}
+
+.training-plan-modal-header .close:hover {
+	opacity: 1;
+	color: #ffffff;
+}
+
+.training-plan-modal-header .close:focus {
+	outline: none;
+	opacity: 1;
+}
+
+.training-plan-modal .modal-body {
+	padding: 25px;
+	background-color: #f8f9fa;
+}
+
+.training-plan-modal .modal-body h6 {
+	color: #667eea;
+	font-weight: 600;
+	margin-top: 20px;
+	margin-bottom: 15px;
+	padding-bottom: 8px;
+	border-bottom: 2px solid #e9ecef;
+}
+
+.training-plan-modal .modal-body hr {
+	margin: 20px 0;
+	border-color: #dee2e6;
+}
+
+.training-plan-modal .modal-footer {
+	padding: 15px 25px;
+	background-color: #ffffff;
+	border-top: 1px solid #e9ecef;
+}
+
+.training-plan-modal .form-control:focus {
+	border-color: #667eea;
+	box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.training-plan-modal .form-label {
+	font-weight: 500;
+	color: #495057;
+	margin-bottom: 5px;
+}
+
+.training-plan-modal .btn-primary {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border: none;
+	padding: 10px 25px;
+	font-weight: 500;
+	transition: all 0.3s ease;
+}
+
+.training-plan-modal .btn-primary:hover {
+	background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.training-plan-modal .btn-secondary {
+	border: 1px solid #dee2e6;
+	color: #6c757d;
+	transition: all 0.3s ease;
+}
+
+.training-plan-modal .btn-secondary:hover {
+	background-color: #f8f9fa;
+	border-color: #adb5bd;
+}
+
+/* Blur effect for parent modal when child modal is open */
+.modal-blurred {
+	filter: blur(3px) !important;
+	-webkit-filter: blur(3px) !important;
+	transition: filter 0.3s ease, -webkit-filter 0.3s ease;
+	pointer-events: none !important;
+	position: relative;
+}
+
+.modal-blurred .modal-content {
+	opacity: 0.7 !important;
+}
+
+/* Ensure modals without blur class are fully interactive and unblurred */
+.modal:not(.modal-blurred) {
+	filter: none !important;
+	-webkit-filter: none !important;
+	pointer-events: auto !important;
+}
+
+.modal:not(.modal-blurred) .modal-content,
+.modal:not(.modal-blurred) .modal-dialog {
+	filter: none !important;
+	-webkit-filter: none !important;
+	opacity: 1 !important;
+}
+
+/* Ensure create plan modal is never blurred by default */
+[id^="create-plan-modal-"]:not(.modal-blurred) {
+	filter: none !important;
+	-webkit-filter: none !important;
+	pointer-events: auto !important;
+}
+
+[id^="create-plan-modal-"]:not(.modal-blurred) .modal-content,
+[id^="create-plan-modal-"]:not(.modal-blurred) .modal-dialog {
+	filter: none !important;
+	-webkit-filter: none !important;
+	opacity: 1 !important;
+}
+
+/* Ensure proper z-index stacking for nested modals */
+.modal {
+	z-index: 1050;
+}
+
+.modal.show {
+	z-index: 1050;
+	display: block !important;
+}
+
+/* Create plan modal should be active when shown */
+[id^="create-plan-modal-"].show {
+	z-index: 1050 !important;
+	pointer-events: auto !important;
+	filter: none !important;
+	-webkit-filter: none !important;
+}
+
+/* Selection modal should appear above parent modal */
+[id^="select-needs-modal-"] {
+	z-index: 1060 !important;
+}
+
+[id^="select-needs-modal-"].show {
+	z-index: 1060 !important;
+	display: block !important;
+}
+
+/* Ensure proper backdrop z-index stacking */
+.modal-backdrop {
+	z-index: 1040;
+}
+
+/* Parent modal backdrop (when selection modal is open, there are two backdrops) */
+.modal-backdrop:first-of-type {
+	z-index: 1040;
+}
+
+/* Selection modal backdrop (should be above parent backdrop) */
+.modal-backdrop:last-of-type {
+	z-index: 1059;
+}
+
+/* When only one modal is open, use standard backdrop z-index */
+body.modal-open .modal-backdrop:only-of-type {
+	z-index: 1040;
+}
+
+/* FINAL OVERRIDE - Maximum Specificity for Custom Page Header - Loads Last */
+html body .workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header,
+html body .workspace-page-layout .layout-main-section .container-fluid #custom-page-header,
+html body .workspace-page-layout #custom-page-header,
+html body #custom-page-header,
+body .workspace-page-layout #custom-page-header,
+body #custom-page-header,
+#custom-page-header,
+div#custom-page-header,
+div#custom-page-header.page-header,
+div#custom-page-header.custom-purple-header {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	background-color: #667eea !important;
+	background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	background-attachment: scroll !important;
+	background-clip: border-box !important;
+	background-origin: padding-box !important;
+	background-position: 0% 0% !important;
+	background-repeat: repeat !important;
+	background-size: auto !important;
+	padding: 20px 30px !important;
+	margin-bottom: 20px !important;
+	border-radius: 8px !important;
+	box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+	border: none !important;
+	color: white !important;
+	/* Override any CSS variables */
+	--bg-color: #667eea !important;
+	--fg-color: white !important;
+}
+
+html body .workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header #custom-page-title,
+html body #custom-page-header #custom-page-title,
+body #custom-page-header #custom-page-title,
+#custom-page-header #custom-page-title,
+#custom-page-title {
+	color: white !important;
+	margin: 0 !important;
+	font-size: 24px !important;
+	font-weight: 600 !important;
+}
+</style>
+{% endblock %}
+

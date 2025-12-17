@@ -1,0 +1,15 @@
+{
+ "content": null,
+ "creation": "2025-11-18 00:00:00.000000",
+ "doctype": "Page",
+ "icon": "fa fa-check-circle",
+ "modified": "2025-11-18 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "training-confirmation",
+ "page_name": "training-confirmation",
+ "roles": [],
+ "standard": "Yes",
+ "title": "Training Confirmation"
+}
+

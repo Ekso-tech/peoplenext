@@ -1,0 +1,1327 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Canteen Token Admin") }}{% endblock %}
+
+{% block page_content %}
+<div class="workspace-page-layout" style="display: flex; min-height: calc(100vh - 60px);">
+	<!-- Left Sidebar -->
+	<div class="layout-side-section" id="workspace-sidebar" style="width: 180px; background: #ffffff; padding: 15px; border-right: 1px solid #e0e0e0; overflow-y: auto;">
+		<div class="desk-sidebar">
+			<div class="standard-sidebar-section" id="sidebar-content">
+				<div class="text-center text-muted py-5">
+					<i class="fa fa-spinner fa-spin"></i>
+					<p class="mt-2">Loading sidebar...</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Main Content -->
+	<div class="layout-main-section" style="flex: 1; padding: 30px; background: #f5f7fa; overflow-y: auto;">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<div class="page-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;">
+						<h1 class="page-title" style="color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;">{{ _("Canteen Token Admin") }}</h1>
+					</div>
+				</div>
+			</div>
+			{% if error %}
+			<div class="alert alert-danger">
+				<i class="fa fa-exclamation-circle"></i> {{ error }}
+			</div>
+			{% else %}
+			
+			<div class="row mb-4">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-body" style="padding: 30px;">
+							<!-- Tabs -->
+							<ul class="nav nav-tabs mb-4" role="tablist">
+				<li class="nav-item">
+					<a class="nav-link active" id="pending-tab" data-toggle="tab" href="#pending" role="tab">
+						<i class="fa fa-clock-o"></i> {{ _("Pending Requests") }}
+					</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="issue-tab" data-toggle="tab" href="#issue" role="tab">
+						<i class="fa fa-plus-circle"></i> {{ _("Issue Token") }}
+					</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="redeem-tab" data-toggle="tab" href="#redeem" role="tab">
+						<i class="fa fa-check-circle"></i> {{ _("Redeem Token") }}
+					</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="tokens-tab" data-toggle="tab" href="#tokens" role="tab">
+						<i class="fa fa-list"></i> {{ _("Today's Tokens") }}
+					</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="consolidation-tab" data-toggle="tab" href="#consolidation" role="tab">
+						<i class="fa fa-file-text"></i> {{ _("Monthly Consolidation") }}
+					</a>
+				</li>
+			</ul>
+			
+			<!-- Tab Content -->
+			<div class="tab-content">
+				
+				<!-- Pending Requests Tab -->
+				<div class="tab-pane fade show active" id="pending" role="tabpanel">
+					<div class="mb-3">
+						<button class="btn btn-primary" onclick="loadPendingRequests()">
+							<i class="fa fa-refresh"></i> {{ _("Refresh") }}
+						</button>
+					</div>
+					<div id="pending-requests-container">
+						<div class="text-center text-muted py-5">
+							<i class="fa fa-spinner fa-spin fa-2x"></i>
+							<p class="mt-2">{{ _("Loading pending requests...") }}</p>
+						</div>
+					</div>
+				</div>
+				
+				<!-- Issue Token Tab -->
+				<div class="tab-pane fade" id="issue" role="tabpanel">
+					<div class="alert alert-info mb-3">
+						<i class="fa fa-info-circle"></i> {{ _("This will create a token request in Pending status. Go to 'Pending Requests' tab to issue the tokens.") }}
+					</div>
+					<form id="issue-token-form">
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("Employee") }} <span class="text-danger">*</span></label>
+									<div class="input-group">
+										<input type="text" class="form-control" id="issue-employee" placeholder="{{ _('Click to select employee') }}" required autocomplete="off" readonly style="cursor: pointer; background-color: #fff;">
+										<div class="input-group-append">
+											<button class="btn btn-outline-secondary" type="button" id="issue-employee-search" style="cursor: pointer;">
+												<i class="fa fa-search"></i>
+											</button>
+										</div>
+									</div>
+									<input type="hidden" id="issue-employee-name">
+									<small class="form-text text-muted">{{ _("Click the field or search icon to select employee") }}</small>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("Coupon Type") }} <span class="text-danger">*</span></label>
+									<select class="form-control" id="issue-coupon-type" required>
+										<option value="">{{ _("Select Type") }}</option>
+										<option value="Subsidized">{{ _("Subsidized") }}</option>
+										<option value="Non Subsidized">{{ _("Non Subsidized") }}</option>
+									</select>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("Start Date") }} <span class="text-danger">*</span></label>
+									<input type="date" class="form-control" id="issue-start-date" required>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("End Date") }} <span class="text-danger">*</span></label>
+									<input type="date" class="form-control" id="issue-end-date" required>
+								</div>
+							</div>
+						</div>
+						<button type="submit" class="btn btn-primary">
+							<i class="fa fa-plus"></i> {{ _("Create Token Request") }}
+						</button>
+					</form>
+					<div id="issue-message" class="mt-3"></div>
+				</div>
+				
+				<!-- Redeem Token Tab -->
+				<div class="tab-pane fade" id="redeem" role="tabpanel">
+					<form id="redeem-token-form">
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("Token Code") }}</label>
+									<input type="text" class="form-control" id="redeem-token-code" placeholder="{{ _('Enter 8-digit token code') }}">
+									<small class="form-text text-muted">{{ _("OR") }}</small>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("Token Number") }}</label>
+									<input type="text" class="form-control" id="redeem-token-number" placeholder="{{ _('Enter 6-digit token number') }}">
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-group">
+									<label>{{ _("Date") }}</label>
+									<input type="date" class="form-control" id="redeem-token-date" value="{{ today if today is defined else '' }}">
+									<small class="form-text text-muted">{{ _("Required if using token number") }}</small>
+								</div>
+							</div>
+						</div>
+						<button type="submit" class="btn btn-success">
+							<i class="fa fa-check"></i> {{ _("Redeem Token") }}
+						</button>
+					</form>
+					<div id="redeem-message" class="mt-3"></div>
+				</div>
+				
+				<!-- Today's Tokens Tab -->
+				<div class="tab-pane fade" id="tokens" role="tabpanel">
+					<div class="mb-3">
+						<div class="row">
+							<div class="col-md-4">
+								<input type="date" class="form-control" id="tokens-date" value="{{ today if today is defined else '' }}" onchange="window.loadTokensForDate()">
+							</div>
+							<div class="col-md-4">
+								<button class="btn btn-primary" onclick="window.loadTokensForDate()">
+									<i class="fa fa-refresh"></i> {{ _("Load Tokens") }}
+								</button>
+							</div>
+						</div>
+					</div>
+					<div id="tokens-container">
+						<div class="text-center text-muted py-5">
+							<i class="fa fa-spinner fa-spin fa-2x"></i>
+							<p class="mt-2">{{ _("Loading tokens...") }}</p>
+						</div>
+					</div>
+				</div>
+				
+				<!-- Monthly Consolidation Tab -->
+				<div class="tab-pane fade" id="consolidation" role="tabpanel">
+					<div class="mb-3">
+						<div class="row">
+							<div class="col-md-4">
+								<select class="form-control" id="consolidation-month">
+									{% set month_list = month_names if month_names is defined else ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+									{% set curr_month = current_month if current_month is defined else 1 %}
+									{% for i in range(1, 13) %}
+									<option value="{{ i }}" {% if i == curr_month %}selected{% endif %}>{{ month_list[i-1] }}</option>
+									{% endfor %}
+								</select>
+							</div>
+							<div class="col-md-4">
+								<select class="form-control" id="consolidation-year">
+									{% set curr_year = current_year if current_year is defined else 2025 %}
+									{% for year in range(curr_year - 1, curr_year + 2) %}
+									<option value="{{ year }}" {% if year == curr_year %}selected{% endif %}>{{ year }}</option>
+									{% endfor %}
+								</select>
+							</div>
+							<div class="col-md-4">
+								<button class="btn btn-primary" onclick="window.loadConsolidation()">
+									<i class="fa fa-refresh"></i> {{ _("Load Report") }}
+								</button>
+								<button class="btn btn-success" onclick="window.exportConsolidation()">
+									<i class="fa fa-download"></i> {{ _("Export CSV") }}
+								</button>
+							</div>
+						</div>
+					</div>
+					<div id="consolidation-container">
+						<div class="text-center text-muted py-5">
+							<p>{{ _("Select month and year, then click 'Load Report'") }}</p>
+						</div>
+					</div>
+				</div>
+				
+			</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+console.log('[Canteen Token Admin] Script loaded');
+// Load Workspace Sidebar
+function loadWorkspaceSidebar() {
+	console.log('[loadWorkspaceSidebar] Function called');
+	if (typeof frappe === 'undefined' || !frappe.call) {
+		console.log('[loadWorkspaceSidebar] Frappe not ready, retrying...');
+		setTimeout(loadWorkspaceSidebar, 100);
+		return;
+	}
+	
+	console.log('[loadWorkspaceSidebar] Calling API...');
+	frappe.call({
+		method: 'frappe.desk.desktop.get_workspace_sidebar_items',
+		callback: function(r) {
+			console.log('[loadWorkspaceSidebar] Callback executed', r);
+			if (r && r.message && r.message.pages) {
+				const hasAccess = r.message.has_access || false;
+				let pages = r.message.pages;
+				
+				console.log('Total pages received:', pages.length, 'hasAccess:', hasAccess);
+				console.log('Sample page data:', pages[0]);
+				
+				// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+				// This ensures hidden workspaces are never shown in the sidebar
+				const beforeCount = pages.length;
+				console.log('Filtering pages - before count:', beforeCount);
+				
+				pages = pages.filter(p => {
+					// Check if page is public (could be 1, true, '1', etc.)
+					const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+					
+					// If not public, it's a private page - keep it if it belongs to current user
+					if (!isPublic) {
+						return p.for_user === frappe.session.user;
+					}
+					
+					// For public pages, check if hidden
+					// is_hidden could be: 0, 1, false, true, '0', '1', null, undefined
+					const isHidden = p.is_hidden === 1 || p.is_hidden === true || p.is_hidden === '1' || p.is_hidden === 'True';
+					
+					// Debug: log hidden pages being filtered
+					if (isHidden) {
+						console.log('Filtering out hidden workspace:', p.title, 'is_hidden value:', p.is_hidden, 'type:', typeof p.is_hidden);
+					}
+					
+					// ALWAYS filter out hidden public pages (for all users)
+					return !isHidden;
+				});
+				
+				const afterCount = pages.length;
+				console.log('Filtering pages - after count:', afterCount, 'removed:', beforeCount - afterCount);
+				
+				if (beforeCount !== afterCount) {
+					console.log('Filtered workspaces: before', beforeCount, 'after', afterCount, 'removed', beforeCount - afterCount);
+				} else {
+					console.log('No workspaces were filtered (all are visible or none are hidden)');
+				}
+				
+				renderSidebar(pages, hasAccess);
+			} else {
+				console.error('No pages received or invalid response:', r);
+			}
+		}
+	});
+}
+
+function renderSidebar(pages, hasAccess) {
+	const $sidebar = $('#sidebar-content');
+	if (!$sidebar.length) return;
+	
+	// Helper function to create slug (fallback if frappe.router is not available)
+	function createSlug(text) {
+		if (!text) return '';
+		if (typeof frappe !== 'undefined' && frappe.router && frappe.router.slug) {
+			return frappe.router.slug(text);
+		}
+		// Fallback slug function
+		return String(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+	}
+	
+	// Helper function to escape HTML
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	
+	// Helper function to get icon HTML
+	function getIconHtml(icon, isPrivate, indicatorColor) {
+		if (isPrivate) {
+			return `<span class="sidebar-item-icon"><span class="indicator ${indicatorColor || 'yellow'}"></span></span>`;
+		}
+		if (typeof frappe !== 'undefined' && frappe.utils && frappe.utils.icon) {
+			return `<span class="sidebar-item-icon">${frappe.utils.icon(icon || 'folder-normal', 'md')}</span>`;
+		}
+		return `<span class="sidebar-item-icon"><i class="fa fa-folder"></i></span>`;
+	}
+	
+	// Filter and validate pages
+	const validPages = (pages || []).filter(p => p && p.title);
+	
+	// Filter pages based on same logic as Training workspace:
+	// - For workspace managers (hasAccess): show all pages including hidden ones
+	// - For regular users: filter out hidden public pages
+	// - Exclude "Welcome Workspace" from public pages
+	const hasWorkspaceManagerAccess = hasAccess || false;
+	
+	// Helper function to check if a page should be shown (not hidden)
+	function isPageVisible(page) {
+		// Check is_hidden: treat 0/false/undefined/null as NOT hidden, 1/true/'1' as hidden
+		const isHidden = page.is_hidden === 1 || page.is_hidden === true || page.is_hidden === '1' || page.is_hidden === 'True';
+		return !isHidden;
+	}
+	
+	// Group pages by public/private with proper filtering
+	// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+	// This includes both root pages and child/nested pages
+	const publicPages = validPages.filter(p => {
+		// Check public explicitly - must be truthy and equal to 1, true, or '1'
+		const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+		if (!isPublic) return false;
+		if (p.title === 'Welcome Workspace') return false;
+		
+		// ALWAYS filter out hidden pages (for all users, including Workspace Managers)
+		// This applies to both root pages and child pages (parent_page != null)
+		return isPageVisible(p);
+	});
+	
+	const privatePages = validPages.filter(p => {
+		if (p.public) return false;
+		// Only show private pages that belong to current user
+		return p.for_user === frappe.session.user;
+	});
+	
+	let html = '';
+	
+	// Public Pages Section
+	if (publicPages.length > 0) {
+		html += '<div class="standard-sidebar-label"><span>PUBLIC</span></div>';
+		
+		// Separate root pages (no parent) and child pages (have parent)
+		const rootPages = publicPages.filter(p => !p.parent_page || p.parent_page === '' || p.parent_page === null);
+		const childPages = publicPages.filter(p => p.parent_page && p.parent_page !== '' && p.parent_page !== null);
+		
+		// Render root pages and their children
+		rootPages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, false);
+			
+			// Find child pages for this parent (only show visible/non-hidden children)
+			const children = childPages.filter(child => 
+				child.parent_page === page.title && isPageVisible(child)
+			);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+			
+			// Render child items if any (only visible/non-hidden ones)
+			if (children.length > 0) {
+				children.forEach(function(child) {
+					if (!child.title) return;
+					const childSlug = createSlug(child.title);
+					const childIsActive = currentPath.includes(childSlug);
+					const childTitle = escapeHtml(child.title);
+					const childIconHtml = getIconHtml(child.icon, false);
+					
+					html += `
+						<div class="desk-sidebar-item standard-sidebar-item" style="padding-left: 20px;">
+							<a href="/app/${childSlug}" class="item-anchor" title="${childTitle}">
+								${childIconHtml}
+								<span class="sidebar-item-label">${childTitle}</span>
+							</a>
+						</div>
+					`;
+				});
+			}
+		});
+	}
+	
+	// Private Pages Section
+	if (privatePages.length > 0) {
+		html += '<div class="standard-sidebar-label" style="margin-top: 20px;"><span>PERSONAL</span></div>';
+		privatePages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const indicatorColor = page.indicator_color || 'yellow';
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, true, indicatorColor);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/private/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+		});
+	}
+	
+	$sidebar.html(html || '<div class="text-muted">No workspace pages available</div>');
+}
+
+// Ensure page header styling is applied
+function applyPageHeaderStyles() {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		$('.page-header').each(function() {
+			$(this).css({
+				'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+				'background-color': '#667eea',
+				'padding': '20px 30px',
+				'border-radius': '8px',
+				'box-shadow': '0 2px 4px rgba(0,0,0,0.1)',
+				'border': 'none',
+				'margin-bottom': '20px'
+			});
+		});
+		$('.page-header .page-title, .page-header h1').each(function() {
+			$(this).css({
+				'color': 'white',
+				'margin': '0',
+				'font-size': '24px',
+				'font-weight': '600'
+			});
+		});
+	}
+}
+
+// Initialize sidebar when Frappe is ready
+try {
+	waitForJQuery(function() {
+		$(document).ready(function() {
+			// Apply page header styles immediately and on DOM ready
+			applyPageHeaderStyles();
+			setTimeout(applyPageHeaderStyles, 100);
+			setTimeout(applyPageHeaderStyles, 500);
+			waitForFrappe(function() {
+				loadWorkspaceSidebar();
+			});
+		});
+	});
+} catch (e) {
+	console.error('Error initializing sidebar:', e);
+	// Fallback: try to load after a delay
+	setTimeout(function() {
+		if (typeof loadWorkspaceSidebar === 'function') {
+			loadWorkspaceSidebar();
+		}
+	}, 1000);
+}
+
+let selectedEmployee = null;
+
+// Wait for jQuery to be available
+function waitForJQuery(callback) {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForJQuery(callback);
+		}, 100);
+	}
+}
+
+// Wait for frappe to be available
+function waitForFrappe(callback) {
+	if (typeof frappe !== 'undefined' && frappe.call) {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForFrappe(callback);
+		}, 100);
+	}
+}
+
+// Initialize everything when both jQuery and Frappe are ready
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Define all functions first, then call them
+		// Define all jQuery-dependent functions here
+		window.loadPendingRequests = function() {
+			$('#pending-requests-container').html('<div class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin"></i> Loading...</div>');
+			
+			if (typeof frappe === 'undefined' || !frappe.call) {
+				$('#pending-requests-container').html('<div class="alert alert-danger">Frappe framework not loaded. Please refresh the page.</div>');
+				return;
+			}
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.coupon_token_booking.get_pending_token_bookings',
+				callback: function(r) {
+					if (r && r.message && r.message.success) {
+						window.displayPendingRequests(r.message.bookings);
+					} else {
+						const errorMsg = (r && r.message && r.message.message) || (r && r.exc) || 'Error loading requests';
+						$('#pending-requests-container').html('<div class="alert alert-danger">' + errorMsg + '</div>');
+						console.error('Error loading pending requests:', r);
+					}
+				},
+				error: function(r) {
+					$('#pending-requests-container').html('<div class="alert alert-danger">Network error. Please check your connection and try again.</div>');
+					console.error('Network error:', r);
+				}
+			});
+		};
+		
+		// Define openEmployeeDialog first, before it's used
+		window.openEmployeeDialog = function() {
+			if (typeof frappe === 'undefined' || !frappe.call) {
+				alert('Frappe framework not loaded. Please refresh the page.');
+				return;
+			}
+			
+			let selectedEmployee = null;
+			let searchTimeout = null;
+			
+			// Simple HTML escape function
+			function escapeHtml(text) {
+				if (!text) return '';
+				const div = document.createElement('div');
+				div.textContent = text;
+				return div.innerHTML;
+			}
+			
+			// Create modal HTML
+			const modalId = 'employee-select-modal';
+			let modalHtml = `
+				<div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
+					<div class="modal-dialog modal-lg" role="document">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Select Employee</h5>
+								<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+							<div class="modal-body">
+								<div class="form-group">
+									<label>Search Employee</label>
+									<input type="text" class="form-control" id="employee-search-input" placeholder="Type employee ID or name to search" autocomplete="off">
+									<small class="form-text text-muted">Type at least 2 characters to search</small>
+								</div>
+								<div id="employee-search-results" style="max-height: 400px; overflow-y: auto; margin-top: 15px;">
+									<div class="text-muted text-center py-3">Type in the search box to find employees</div>
+								</div>
+							</div>
+							<div class="modal-footer">
+								<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+								<button type="button" class="btn btn-primary" id="employee-select-btn" disabled>Select</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			`;
+			
+			// Remove existing modal if any
+			$('#' + modalId).remove();
+			
+			// Add modal to body
+			$('body').append(modalHtml);
+			
+			const $modal = $('#' + modalId);
+			const $searchInput = $('#employee-search-input');
+			const $resultsContainer = $('#employee-search-results');
+			const $selectBtn = $('#employee-select-btn');
+			
+			// Search input handler
+			$searchInput.on('input', function() {
+				const query = $(this).val().trim();
+				clearTimeout(searchTimeout);
+				
+				if (query.length < 2) {
+					$resultsContainer.html('<div class="text-muted text-center py-3">Type at least 2 characters to search</div>');
+					selectedEmployee = null;
+					$selectBtn.prop('disabled', true);
+					return;
+				}
+				
+				$resultsContainer.html('<div class="text-center py-3"><i class="fa fa-spinner fa-spin"></i> Searching...</div>');
+				
+				searchTimeout = setTimeout(function() {
+					frappe.call({
+						method: 'frappe.desk.search.search_link',
+						args: {
+							doctype: 'Employee',
+							txt: query,
+							filters: {
+								status: 'Active'
+							},
+							page_length: 20
+						},
+						callback: function(r) {
+							if (r && r.message) {
+								// Handle different response formats
+								let results = r.message;
+								if (Array.isArray(r.message)) {
+									results = r.message;
+								} else if (r.message.results && Array.isArray(r.message.results)) {
+									results = r.message.results;
+								} else if (r.message.values && Array.isArray(r.message.values)) {
+									results = r.message.values;
+								}
+								displayEmployeeResults(results);
+							} else {
+								$resultsContainer.html('<div class="text-muted text-center py-3">No employees found</div>');
+							}
+						},
+						error: function() {
+							$resultsContainer.html('<div class="alert alert-danger">Error searching employees</div>');
+						}
+					});
+				}, 300);
+			});
+			
+			function displayEmployeeResults(results) {
+				if (!results || !Array.isArray(results) || results.length === 0) {
+					$resultsContainer.html('<div class="text-muted text-center py-3">No employees found</div>');
+					selectedEmployee = null;
+					$selectBtn.prop('disabled', true);
+					return;
+				}
+				
+				let html = '<div class="list-group">';
+				results.forEach(function(emp) {
+					// Handle different result formats
+					const empValue = emp.value || emp.name || emp.id || '';
+					const empDescription = emp.description || emp.employee_name || '';
+					const label = empDescription ? empDescription.split(',')[0].trim() : empValue;
+					
+					if (!empValue) return; // Skip invalid entries
+					
+					html += '<a href="#" class="list-group-item list-group-item-action employee-item" ' +
+						'data-value="' + escapeHtml(empValue) + '" ' +
+						'data-label="' + escapeHtml(label) + '">' +
+						'<strong>' + escapeHtml(empValue) + '</strong>';
+					if (label && label !== empValue) {
+						html += ' - ' + escapeHtml(label);
+					}
+					html += '</a>';
+				});
+				html += '</div>';
+				
+				$resultsContainer.html(html);
+				
+				// Handle click on employee item
+				$resultsContainer.off('click', '.employee-item').on('click', '.employee-item', function(e) {
+					e.preventDefault();
+					selectedEmployee = {
+						value: $(this).data('value'),
+						label: $(this).data('label')
+					};
+					
+					// Highlight selected
+					$('.employee-item').removeClass('active');
+					$(this).addClass('active');
+					
+					// Enable select button
+					$selectBtn.prop('disabled', false);
+				});
+			}
+			
+			// Select button handler
+			$selectBtn.on('click', function() {
+				if (selectedEmployee) {
+					$('#issue-employee').val(selectedEmployee.value);
+					
+					// Get employee name
+					if (typeof frappe !== 'undefined' && frappe.db) {
+						frappe.db.get_value('Employee', selectedEmployee.value, 'employee_name', function(r) {
+							if (r && r.message) {
+								$('#issue-employee-name').val(r.message.employee_name || selectedEmployee.value);
+								// Show employee name in the field
+								const displayName = r.message.employee_name ? 
+									selectedEmployee.value + ' - ' + r.message.employee_name : selectedEmployee.value;
+								$('#issue-employee').val(displayName);
+							} else {
+								$('#issue-employee-name').val(selectedEmployee.value);
+							}
+						});
+					} else {
+						$('#issue-employee-name').val(selectedEmployee.value);
+					}
+					
+					$modal.modal('hide');
+				} else {
+					alert('Please select an employee from the search results');
+				}
+			});
+			
+			// Clean up on modal close
+			$modal.on('hidden.bs.modal', function() {
+				$modal.remove();
+			});
+			
+			// Show modal
+			$modal.modal('show');
+			
+			// Focus search input
+			setTimeout(function() {
+				$searchInput.focus();
+			}, 300);
+		};
+		
+		// Initialize Employee Link field
+		function initEmployeeLinkField() {
+			waitForFrappe(function() {
+				const $employeeField = $('#issue-employee');
+				const $employeeNameField = $('#issue-employee-name');
+				const $searchBtn = $('#issue-employee-search');
+				
+				// Function to open dialog
+				function openDialog() {
+					if (typeof window.openEmployeeDialog === 'function') {
+						window.openEmployeeDialog();
+					} else {
+						// Wait a bit if function not ready
+						setTimeout(function() {
+							if (typeof window.openEmployeeDialog === 'function') {
+								window.openEmployeeDialog();
+							}
+						}, 100);
+					}
+				}
+				
+				// Search button click
+				$searchBtn.on('click', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					openDialog();
+				});
+				
+				// Click on input field to open dialog
+				$employeeField.on('click', function(e) {
+					e.preventDefault();
+					openDialog();
+				});
+				
+				// Also handle focus event
+				$employeeField.on('focus', function(e) {
+					e.preventDefault();
+					$(this).blur(); // Remove focus to prevent keyboard
+					openDialog();
+				});
+			});
+		}
+		
+		waitForFrappe(function() {
+			window.loadPendingRequests();
+			
+			// Initialize Employee Link field
+			initEmployeeLinkField();
+		});
+		
+		window.displayPendingRequests = function(bookings) {
+			if (!bookings || bookings.length === 0) {
+				$('#pending-requests-container').html('<div class="alert alert-info">No pending requests</div>');
+				return;
+			}
+			
+			let html = '<div class="table-responsive"><table class="table table-striped"><thead><tr>' +
+				'<th>Employee</th><th>Department</th><th>Type</th><th>Date Range</th><th>Requested</th><th>Actions</th>' +
+				'</tr></thead><tbody>';
+			
+			bookings.forEach(function(booking) {
+				html += '<tr>' +
+					'<td>' + (booking.employee_name || booking.employee) + '</td>' +
+					'<td>' + (booking.department || '-') + '</td>' +
+					'<td>' + booking.coupon_type + '</td>' +
+					'<td>' + booking.start_date + ' to ' + booking.end_date + '</td>' +
+					'<td>' + booking.request_date + ' ' + (booking.request_time || '') + '</td>' +
+					'<td><button class="btn btn-sm btn-success" onclick="window.issueTokenBooking(\'' + booking.name + '\')">Issue</button></td>' +
+					'</tr>';
+			});
+			
+			html += '</tbody></table></div>';
+			$('#pending-requests-container').html(html);
+		};
+		
+		window.issueTokenBooking = function(bookingName) {
+			if (!confirm('{{ _("Issue tokens for this booking?") }}')) {
+				return;
+			}
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.coupon_token_booking.issue_token_booking',
+				args: {
+					booking_name: bookingName
+				},
+				callback: function(r) {
+					if (r.message && r.message.success) {
+				frappe.show_alert({
+					message: r.message.message + ' Token Number: ' + r.message.token_number,
+					indicator: 'green'
+				}, 5);
+				window.loadPendingRequests();
+					} else {
+						frappe.show_alert({
+							message: r.message.message || 'Error issuing tokens',
+							indicator: 'red'
+						}, 5);
+					}
+				}
+			});
+		};
+		
+		window.issueToken = function() {
+			const employeeField = $('#issue-employee').val();
+			const employeeName = $('#issue-employee-name').val();
+			const couponType = $('#issue-coupon-type').val();
+			const startDate = $('#issue-start-date').val();
+			const endDate = $('#issue-end-date').val();
+			
+			if (!employeeField || !couponType || !startDate || !endDate) {
+				$('#issue-message').html('<div class="alert alert-warning">Please fill all fields</div>');
+				return;
+			}
+			
+			// Extract employee ID from the field (it might be "ID - Name" format or just ID)
+			let employeeId = employeeField;
+			if (employeeField.includes(' - ')) {
+				employeeId = employeeField.split(' - ')[0];
+			}
+			
+			// Validate employee ID exists
+			frappe.call({
+				method: 'frappe.client.get_value',
+				args: {
+					doctype: 'Employee',
+					filters: {
+						name: employeeId
+					},
+					fieldname: 'name'
+				},
+				callback: function(r) {
+					if (r.message && r.message.name) {
+						const validatedEmployeeId = r.message.name;
+						
+						frappe.call({
+							method: 'peoplenext.peoplenext.api.coupon_token_booking.request_token_booking',
+							args: {
+								employee: validatedEmployeeId,
+								coupon_type: couponType,
+								start_date: startDate,
+								end_date: endDate
+							},
+							callback: function(r2) {
+								if (r2.message && r2.message.success) {
+									// Show success message
+									frappe.show_alert({
+										message: 'Token request created successfully! Please go to "Pending Requests" tab to issue tokens.',
+										indicator: 'green'
+									}, 5);
+									
+									// Reset form
+									$('#issue-token-form')[0].reset();
+									$('#issue-employee-name').val('');
+									$('#issue-message').html('<div class="alert alert-success">Token request created successfully! Go to "Pending Requests" tab to issue tokens.</div>');
+									
+									// Switch to Pending Requests tab and refresh
+									$('#pending-tab').tab('show');
+									setTimeout(function() {
+										window.loadPendingRequests();
+									}, 300);
+								} else {
+									$('#issue-message').html('<div class="alert alert-danger">' + (r2.message.message || 'Error') + '</div>');
+								}
+							}
+						});
+					} else {
+						$('#issue-message').html('<div class="alert alert-danger">Employee not found. Please select a valid employee.</div>');
+					}
+				}
+			});
+		};
+		
+		window.redeemToken = function() {
+			const tokenCode = $('#redeem-token-code').val();
+			const tokenNumber = $('#redeem-token-number').val();
+			const tokenDate = $('#redeem-token-date').val();
+			
+			if (!tokenCode && !tokenNumber) {
+				$('#redeem-message').html('<div class="alert alert-warning">Please enter token code or token number</div>');
+				return;
+			}
+			
+			if (tokenCode) {
+				frappe.call({
+					method: 'peoplenext.peoplenext.api.coupon_token_booking.redeem_token_by_code',
+					args: {
+						token_code: tokenCode
+					},
+					callback: function(r) {
+						if (r.message && r.message.success) {
+							$('#redeem-message').html('<div class="alert alert-success">' + r.message.message + '</div>');
+							$('#redeem-token-form')[0].reset();
+							window.loadTokensForDate();
+						} else {
+							$('#redeem-message').html('<div class="alert alert-danger">' + (r.message.message || 'Error') + '</div>');
+						}
+					}
+				});
+			} else if (tokenNumber && tokenDate) {
+				frappe.call({
+					method: 'peoplenext.peoplenext.api.coupon_token_booking.redeem_token_by_number',
+					args: {
+						token_number: tokenNumber,
+						token_date: tokenDate
+					},
+					callback: function(r) {
+						if (r.message && r.message.success) {
+							$('#redeem-message').html('<div class="alert alert-success">' + r.message.message + '</div>');
+							$('#redeem-token-form')[0].reset();
+							window.loadTokensForDate();
+						} else {
+							$('#redeem-message').html('<div class="alert alert-danger">' + (r.message.message || 'Error') + '</div>');
+						}
+					}
+				});
+			} else {
+				$('#redeem-message').html('<div class="alert alert-warning">Date is required when using token number</div>');
+			}
+		};
+		
+		window.loadTokensForDate = function() {
+			const date = $('#tokens-date').val() || '{{ today if today is defined else "" }}';
+			
+			$('#tokens-container').html('<div class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin"></i> Loading...</div>');
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.coupon_token_booking.get_tokens_for_date',
+				args: {
+					date: date
+				},
+				callback: function(r) {
+					if (r.message && r.message.success) {
+						window.displayTokens(r.message.tokens, r.message.statistics);
+					} else {
+						$('#tokens-container').html('<div class="alert alert-danger">Error loading tokens</div>');
+					}
+				}
+			});
+		};
+		
+		window.displayTokens = function(tokens, stats) {
+			if (!tokens || tokens.length === 0) {
+				$('#tokens-container').html('<div class="alert alert-info">No tokens found for this date</div>');
+				return;
+			}
+			
+			let html = '<div class="mb-3"><strong>Statistics:</strong> ' +
+				'Total: ' + stats.total + ', ' +
+				'Issued: ' + stats.issued + ', ' +
+				'Redeemed: ' + stats.redeemed +
+				'</div>';
+			
+			html += '<div class="table-responsive"><table class="table table-striped"><thead><tr>' +
+				'<th>Employee</th><th>Token Number</th><th>Token Code</th><th>Type</th><th>Status</th><th>Issued At</th><th>Redeemed At</th>' +
+				'</tr></thead><tbody>';
+			
+			tokens.forEach(function(token) {
+				html += '<tr>' +
+					'<td>' + (token.employee_name || token.employee) + '</td>' +
+					'<td>' + token.token_number + '</td>' +
+					'<td>' + token.token_code + '</td>' +
+					'<td>' + token.coupon_type + '</td>' +
+					'<td><span class="badge badge-' + (token.status === 'Redeemed' ? 'success' : 'warning') + '">' + token.status + '</span></td>' +
+					'<td>' + (token.issued_at || '-') + '</td>' +
+					'<td>' + (token.redeemed_at || '-') + '</td>' +
+					'</tr>';
+			});
+			
+			html += '</tbody></table></div>';
+			$('#tokens-container').html(html);
+		};
+		
+		window.loadConsolidation = function() {
+			const month = $('#consolidation-month').val();
+			const year = $('#consolidation-year').val();
+			
+			$('#consolidation-container').html('<div class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin"></i> Loading...</div>');
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.coupon_token_booking.get_monthly_token_consolidation',
+				args: {
+					month: parseInt(month),
+					year: parseInt(year)
+				},
+				callback: function(r) {
+					if (r.message && r.message.employee_summary) {
+						window.displayConsolidation(r.message);
+					} else {
+						$('#consolidation-container').html('<div class="alert alert-danger">Error loading consolidation</div>');
+					}
+				}
+			});
+		};
+		
+		window.displayConsolidation = function(data) {
+			let html = '<div class="mb-3"><h5>Consolidation Report: ' + data.month + '/' + data.year + '</h5></div>';
+			html += '<div class="mb-3"><strong>Totals:</strong> ' +
+				'Employees: ' + data.totals.total_employees + ', ' +
+				'Subsidized: ' + data.totals.total_subsidized_amount + ', ' +
+				'Non-Subsidized: ' + data.totals.total_non_subsidized_amount + ', ' +
+				'Total: ' + data.totals.total_amount +
+				'</div>';
+			
+			html += '<div class="table-responsive"><table class="table table-striped"><thead><tr>' +
+				'<th>Employee ID</th><th>Employee Name</th><th>Department</th><th>Company</th>' +
+				'<th>Subsidized Count</th><th>Subsidized Amount</th>' +
+				'<th>Non-Subsidized Count</th><th>Non-Subsidized Amount</th>' +
+				'<th>Total Amount</th>' +
+				'</tr></thead><tbody>';
+			
+			data.employee_summary.forEach(function(emp) {
+				html += '<tr>' +
+					'<td>' + emp.employee + '</td>' +
+					'<td>' + emp.employee_name + '</td>' +
+					'<td>' + (emp.department || '-') + '</td>' +
+					'<td>' + (emp.company || '-') + '</td>' +
+					'<td>' + emp.subsidized_count + '</td>' +
+					'<td>' + emp.subsidized_amount + '</td>' +
+					'<td>' + emp.non_subsidized_count + '</td>' +
+					'<td>' + emp.non_subsidized_amount + '</td>' +
+					'<td><strong>' + emp.total_amount + '</strong></td>' +
+					'</tr>';
+			});
+			
+			html += '</tbody></table></div>';
+			$('#consolidation-container').html(html);
+		};
+		
+		window.exportConsolidation = function() {
+			const month = $('#consolidation-month').val();
+			const year = $('#consolidation-year').val();
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.coupon_token_booking.export_monthly_token_consolidation',
+				args: {
+					month: parseInt(month),
+					year: parseInt(year),
+					format: 'CSV'
+				},
+				callback: function(r) {
+					if (r.message && r.message.success) {
+						// Download CSV
+						const blob = new Blob([r.message.csv_content], { type: 'text/csv' });
+						const url = window.URL.createObjectURL(blob);
+						const a = document.createElement('a');
+						a.href = url;
+						a.download = r.message.filename;
+						document.body.appendChild(a);
+						a.click();
+						document.body.removeChild(a);
+						window.URL.revokeObjectURL(url);
+					} else {
+						frappe.show_alert({
+							message: r.message.message || 'Error exporting',
+							indicator: 'red'
+						}, 5);
+					}
+				}
+			});
+		};
+		
+		// Set up form handlers after all functions are defined
+		$('#issue-token-form').on('submit', function(e) {
+			e.preventDefault();
+			window.issueToken();
+		});
+		
+		$('#redeem-token-form').on('submit', function(e) {
+			e.preventDefault();
+			window.redeemToken();
+		});
+	});
+});
+</script>
+
+<style>
+	/* Adjust main content area */
+	.page-content-wrapper {
+		padding-top: 0 !important;
+	}
+	
+	.workspace-page-layout {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.layout-main-section {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.container-fluid {
+		max-width: 100% !important;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	
+	/* Page Header - Purple Gradient - Maximum Specificity */
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header,
+	.layout-main-section .container-fluid .row .col-12 .page-header,
+	.layout-main-section .container-fluid .page-header,
+	.container-fluid .row .col-12 .page-header,
+	.container-fluid .page-header,
+	.layout-main-section .page-header,
+	.page-header {
+		margin-bottom: 20px !important;
+		padding: 20px 30px !important;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+	}
+	
+	/* Override any inline styles */
+	.page-header[style] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	}
+	
+	/* Page Title - White Text - Maximum Specificity */
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+	.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.layout-main-section .container-fluid .page-header .page-title,
+	.container-fluid .row .col-12 .page-header .page-title,
+	.container-fluid .page-header .page-title,
+	.layout-main-section .page-header .page-title,
+	.page-header .page-title,
+	.page-header h1.page-title,
+	.page-header h1,
+	.page-title {
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+		color: white !important;
+	}
+	
+	/* Override any inline styles on title */
+	.page-title[style],
+	.page-header h1[style] {
+		color: white !important;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.page-actions .btn {
+		margin-left: 5px;
+	}
+	
+	/* Button Styles with Gradient */
+	.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		border: none !important;
+		color: white !important;
+		transition: all 0.3s ease;
+	}
+	
+	.btn-primary:hover {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+		color: white !important;
+	}
+	
+	.btn-primary:focus,
+	.btn-primary:active {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		color: white !important;
+		box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+	}
+	
+	.desk-sidebar .standard-sidebar-label {
+		font-size: 11px;
+		color: #888;
+		text-transform: uppercase;
+		margin-top: 20px;
+		margin-bottom: 5px;
+		padding: 0 10px;
+	}
+	
+	.desk-sidebar-item {
+		margin-bottom: 2px;
+	}
+	
+	.desk-sidebar-item .item-anchor {
+		display: flex;
+		align-items: center;
+		padding: 8px 10px;
+		color: #333;
+		text-decoration: none;
+		border-radius: 5px;
+		transition: background-color 0.2s ease;
+	}
+	
+	.desk-sidebar-item .item-anchor:hover {
+		background-color: #e9ecef;
+	}
+	
+	.desk-sidebar-item.selected .item-anchor {
+		background-color: #e0e0e0;
+		font-weight: bold;
+	}
+	
+	.sidebar-item-icon {
+		margin-right: 10px;
+		font-size: 16px;
+		width: 20px;
+		text-align: center;
+	}
+	
+	.sidebar-item-label {
+		font-size: 14px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	
+	/* Indicator for private pages */
+	.sidebar-item-icon .indicator {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background-color: #ccc;
+	}
+	
+	.sidebar-item-icon .indicator.red { background-color: #dc3545; }
+	.sidebar-item-icon .indicator.green { background-color: #28a745; }
+	.sidebar-item-icon .indicator.blue { background-color: #007bff; }
+	.sidebar-item-icon .indicator.yellow { background-color: #ffc107; }
+	.sidebar-item-icon .indicator.orange { background-color: #fd7e14; }
+	.sidebar-item-icon .indicator.purple { background-color: #6f42c1; }
+	
+	.nav-tabs .nav-link {
+		color: #667eea;
+	}
+.nav-tabs .nav-link.active {
+	color: #667eea;
+	font-weight: bold;
+}
+#issue-employee {
+	cursor: pointer !important;
+}
+#issue-employee:hover {
+	background-color: #f8f9fa !important;
+	border-color: #667eea !important;
+}
+#issue-employee:focus {
+	background-color: #fff !important;
+	border-color: #667eea !important;
+	box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+}
+</style>
+{% endblock %}
+

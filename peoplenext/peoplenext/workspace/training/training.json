@@ -1,0 +1,283 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"header-category-view\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Training Needs Overview</b></span>\", \"col\": 12}}, {\"id\": \"spacer1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"header-shortcuts\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\", \"col\": 12}}, {\"id\": \"shortcut-training-need\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Need\", \"col\": 4}}, {\"id\": \"shortcut-training-plan\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Plan\", \"col\": 4}}, {\"id\": \"shortcut-training-event\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Event\", \"col\": 4}}, {\"id\": \"shortcut-training-plan-calendar\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Plan Calendar\", \"col\": 4}}, {\"id\": \"shortcut-training-calendar\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Calendar\", \"col\": 4}}, {\"id\": \"shortcut-training-confirmation\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Confirmation\", \"col\": 4}}, {\"id\": \"shortcut-canteen-booking\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Canteen Booking\", \"col\": 4}}, {\"id\": \"shortcut-training-needs-category\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Needs by Category\", \"col\": 4}}, {\"id\": \"shortcut-training-attendance-view\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Training Attendance View\", \"col\": 4}}, {\"id\": \"spacer2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"header-reports\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\", \"col\": 12}}, {\"id\": \"card-training\", \"type\": \"card\", \"data\": {\"card_name\": \"Training\", \"col\": 6}}, {\"id\": \"card-reports\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 6}}]",
+ "creation": "2025-12-01 08:10:03.603669",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "graduation-cap",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Training",
+ "links": [
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Needs by Category",
+   "link_count": 0,
+   "link_to": "training-needs-category-view",
+   "link_type": "Page",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Need",
+   "link_count": 0,
+   "link_to": "Training Need",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Need",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Plan",
+   "link_count": 0,
+   "link_to": "Training Plan",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Plan",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Event",
+   "link_count": 0,
+   "link_to": "Training Event",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Event",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Attendance",
+   "link_count": 0,
+   "link_to": "Training Attendance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Event",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Feedback",
+   "link_count": 0,
+   "link_to": "Training Feedback",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Event",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Effectiveness",
+   "link_count": 0,
+   "link_to": "Training Effectiveness",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Plan",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Training Budget",
+   "link_count": 0,
+   "link_to": "Training Budget",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "Training Need, Training Event",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Training Need vs Fulfilment",
+   "link_count": 0,
+   "link_to": "Training Need vs Fulfilment",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Plan, Training Event",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Training Plan vs Actual",
+   "link_count": 0,
+   "link_to": "Training Plan vs Actual",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Budget",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Training Budget Utilization",
+   "link_count": 0,
+   "link_to": "Training Budget Utilization",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Event, Training Attendance",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Training Man Hours Report",
+   "link_count": 0,
+   "link_to": "Training Man Hours Report",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Training Event",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Training Cost Details",
+   "link_count": 0,
+   "link_to": "Training Cost Details",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Daily Canteen Bookings",
+   "link_count": 0,
+   "link_to": "Daily Canteen Bookings",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Canteen Food Summary",
+   "link_count": 0,
+   "link_to": "Canteen Food Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "My Monthly Canteen Booking",
+   "link_count": 0,
+   "link_to": "Employee Monthly Canteen Booking",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2025-12-09 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 20.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "format": "{} Not Approved",
+   "label": "Training Need",
+   "link_to": "Training Need",
+   "stats_filter": "{\"status\":[\"in\", [\"Draft\", \"Pending HOD Approval\", \"Pending HR Approval\",  \"Approved\"]]}",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "format": "{} Not Approved",
+   "label": "Training Plan",
+   "link_to": "Training Plan",
+   "stats_filter": "{\"status\":[\"in\", [\"Draft\", \"Pending Approval\", \"Correction Required\", \"In Progress\"]]}",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "format": "{} Scheduled",
+   "label": "Training Event",
+   "link_to": "Training Event",
+   "stats_filter": "{\"status\":\"Scheduled\"}",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "",
+   "label": "Canteen Booking",
+   "type": "URL",
+   "url": "/canteen-booking"
+  },
+  {
+   "doc_view": "",
+   "label": "Training Plan Calendar",
+   "type": "URL",
+   "url": "/training-plan-calendar-view"
+  },
+  {
+   "doc_view": "",
+   "label": "Training Calendar",
+   "type": "URL",
+   "url": "/training-calendar-view"
+  },
+  {
+   "doc_view": "",
+   "label": "Training Confirmation",
+   "type": "URL",
+   "url": "/training-confirmation"
+  },
+  {
+   "doc_view": "",
+   "label": "Training Needs by Category",
+   "type": "Page",
+   "link_to": "training-needs-category-view"
+  },
+  {
+   "doc_view": "",
+   "label": "Training Attendance View",
+   "type": "Page",
+   "link_to": "training-attendance-view"
+  }
+ ],
+ "title": "Training"
+}

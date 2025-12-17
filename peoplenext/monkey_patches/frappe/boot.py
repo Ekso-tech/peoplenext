@@ -31,6 +31,9 @@ def patched_load_desktop_data(bootinfo):
 		if not chart_doc:
 			bootinfo.dashboard_chart_map.pop(chart_name)
 			continue
+	
+	# Add training pending approvals
+	get_training_pending_approvals(bootinfo)
 
 def get_navbar_configurations():
 	configs = dict()
@@ -187,6 +190,21 @@ def add_layouts(bootinfo):
 	bootinfo.doctype_layouts = get_layouts()
 
 
+def get_training_pending_approvals(bootinfo):
+	"""Add pending approval counts to bootinfo for training module"""
+	from peoplenext.peoplenext.api.training_approvals import get_pending_approvals_for_user
+	
+	try:
+		approvals = get_pending_approvals_for_user()
+		bootinfo.training_pending_approvals = approvals
+	except Exception:
+		# If there's any error, set empty values
+		bootinfo.training_pending_approvals = {
+			"total": 0,
+			"breakdown": {}
+		}
+
+
 import frappe.boot
 frappe.boot.load_desktop_data = patched_load_desktop_data
 frappe.boot.get_letter_heads = get_letter_heads
@@ -195,3 +213,4 @@ frappe.boot.get_link_title_doctypes = get_link_title_doctypes
 frappe.boot.get_link_preview_doctypes = get_link_preview_doctypes
 frappe.boot.load_currency_docs = load_currency_docs
 frappe.boot.add_layouts = add_layouts
+frappe.boot.get_training_pending_approvals = get_training_pending_approvals

@@ -1,0 +1,771 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Training Needs by Category") }}{% endblock %}
+
+{% block page_content %}
+<div class="workspace-page-layout" style="display: flex; min-height: calc(100vh - 60px);">
+	<!-- Left Sidebar -->
+	<div class="layout-side-section" id="workspace-sidebar" style="width: 180px; background: #ffffff; padding: 15px; border-right: 1px solid #e0e0e0; overflow-y: auto;">
+		<div class="desk-sidebar">
+			<div class="standard-sidebar-section" id="sidebar-content">
+				<div class="text-center text-muted py-5">
+					<i class="fa fa-spinner fa-spin"></i>
+					<p class="mt-2">Loading sidebar...</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Main Content -->
+	<div class="layout-main-section" style="flex: 1; padding: 30px; background: #f5f7fa; overflow-y: auto;">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<div id="custom-page-header" class="page-header custom-purple-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;">
+						<h1 id="custom-page-title" class="page-title custom-purple-title" style="color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;">{{ _("Training Needs by Category") }}</h1>
+					</div>
+				</div>
+			</div>
+
+	<!-- Filters Section -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Filters") }}</h5>
+				</div>
+				<div class="card-body">
+					<form method="GET" action="/training-needs-category-view" class="row">
+						<div class="col-md-3">
+							<label>{{ _("Category") }}</label>
+							<select name="category" class="form-control">
+								<option value="">{{ _("All Categories") }}</option>
+								{% for cat in categories %}
+								<option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>
+									{{ cat }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label>{{ _("Status") }}</label>
+							<select name="status" class="form-control">
+								<option value="">{{ _("All Statuses") }}</option>
+								{% for status in statuses %}
+								<option value="{{ status.status }}" {% if current_status == status.status %}selected{% endif %}>
+									{{ status.status }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label>{{ _("Priority") }}</label>
+							<select name="priority" class="form-control">
+								<option value="">{{ _("All Priorities") }}</option>
+								{% for priority in priorities %}
+								<option value="{{ priority }}" {% if current_priority == priority %}selected{% endif %}>
+									{{ priority }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label>&nbsp;</label><br>
+							<button type="submit" class="btn btn-primary">
+								<i class="fa fa-filter"></i> {{ _("Apply Filters") }}
+							</button>
+							<a href="/training-needs-category-view" class="btn btn-secondary">
+								<i class="fa fa-times"></i> {{ _("Clear") }}
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Overall Summary -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Overall Summary") }}</h5>
+				</div>
+				<div class="card-body">
+					<div class="row text-center">
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-primary">{{ total_needs }}</h3>
+								<p class="text-muted">{{ _("Total Needs") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-warning">
+									{% set pending_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set pending_total = pending_total + stats.pending %}
+									{% endfor %}
+									{{ pending_total }}
+								</h3>
+								<p class="text-muted">{{ _("Pending") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-success">
+									{% set approved_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set approved_total = approved_total + stats.approved %}
+									{% endfor %}
+									{{ approved_total }}
+								</h3>
+								<p class="text-muted">{{ _("Approved") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-info">
+									{% set planned_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set planned_total = planned_total + stats.planned %}
+									{% endfor %}
+									{{ planned_total }}
+								</h3>
+								<p class="text-muted">{{ _("Planned") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-success">
+									{% set completed_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set completed_total = completed_total + stats.completed %}
+									{% endfor %}
+									{{ completed_total }}
+								</h3>
+								<p class="text-muted">{{ _("Completed") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-danger">
+									{% set urgent_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set urgent_total = urgent_total + stats.urgent %}
+									{% endfor %}
+									{{ urgent_total }}
+								</h3>
+								<p class="text-muted">{{ _("Urgent") }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Training Needs by Category -->
+	{% for category, needs in needs_by_category.items() %}
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card category-card">
+				<div class="card-header category-header">
+					<div class="d-flex justify-content-between align-items-center">
+						<h4 class="mb-0">
+							<i class="fa fa-folder-open"></i> {{ category or _("Uncategorized") }}
+						</h4>
+						<div>
+							{% set stats = category_stats[category] %}
+							<span class="badge badge-info">{{ _("Total") }}: {{ stats.total }}</span>
+							{% if stats.pending > 0 %}
+							<span class="badge badge-warning">{{ _("Pending") }}: {{ stats.pending }}</span>
+							{% endif %}
+							{% if stats.approved > 0 %}
+							<span class="badge badge-success">{{ _("Approved") }}: {{ stats.approved }}</span>
+							{% endif %}
+							{% if stats.planned > 0 %}
+							<span class="badge badge-info">{{ _("Planned") }}: {{ stats.planned }}</span>
+							{% endif %}
+							{% if stats.completed > 0 %}
+							<span class="badge badge-success">{{ _("Completed") }}: {{ stats.completed }}</span>
+							{% endif %}
+							{% if stats.urgent > 0 %}
+							<span class="badge badge-danger">{{ _("Urgent") }}: {{ stats.urgent }}</span>
+							{% endif %}
+							{% if stats.total_cost > 0 %}
+							<span class="badge badge-primary">
+								{{ _("Est. Cost") }}: {{ stats.total_cost_formatted }}
+							</span>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover table-sm">
+							<thead class="thead-light">
+								<tr>
+									<th style="width: 5%;">{{ _("S.No") }}</th>
+									<th style="width: 8%;">{{ _("Need ID") }}</th>
+									<th style="width: 12%;">{{ _("Employee") }}</th>
+									<th style="width: 10%;">{{ _("Department") }}</th>
+									<th style="width: 15%;">{{ _("Training Topic") }}</th>
+									<th style="width: 8%;">{{ _("Priority") }}</th>
+									<th style="width: 8%;">{{ _("Status") }}</th>
+									<th style="width: 8%;">{{ _("HOD Approval") }}</th>
+									<th style="width: 8%;">{{ _("HR Approval") }}</th>
+									<th style="width: 10%;">{{ _("Est. Cost") }}</th>
+									<th style="width: 8%;">{{ _("Action") }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for need in needs %}
+								<tr>
+									<td>{{ loop.index }}</td>
+									<td>
+										<a href="/app/training-need/{{ need.name }}" target="_blank">
+											{{ need.name }}
+										</a>
+									</td>
+									<td>
+										<div>
+											<strong>{{ need.employee_name or need.employee }}</strong><br>
+											<small class="text-muted">{{ need.designation or "" }}</small>
+										</div>
+									</td>
+									<td>{{ need.department or "-" }}</td>
+									<td>
+										<div>
+											<strong>{{ need.training_topic or "-" }}</strong>
+											{% if need.training_description %}
+											<br><small class="text-muted">{{ need.training_description[:50] }}{% if need.training_description|length > 50 %}...{% endif %}</small>
+											{% endif %}
+										</div>
+									</td>
+									<td>
+										{% if need.priority == "Urgent" %}
+											<span class="badge badge-danger">{{ need.priority }}</span>
+										{% elif need.priority == "High" %}
+											<span class="badge badge-warning">{{ need.priority }}</span>
+										{% elif need.priority == "Medium" %}
+											<span class="badge badge-info">{{ need.priority }}</span>
+										{% elif need.priority == "Low" %}
+											<span class="badge badge-secondary">{{ need.priority }}</span>
+										{% else %}
+											<span class="badge badge-light">{{ need.priority or "-" }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.status == "Approved" %}
+											<span class="badge badge-success">{{ need.status }}</span>
+										{% elif need.status == "Pending" %}
+											<span class="badge badge-warning">{{ need.status }}</span>
+										{% elif need.status == "Planned" %}
+											<span class="badge badge-info">{{ need.status }}</span>
+										{% elif need.status == "Completed" %}
+											<span class="badge badge-success">{{ need.status }}</span>
+										{% elif need.status == "Rejected" %}
+											<span class="badge badge-danger">{{ need.status }}</span>
+										{% else %}
+											<span class="badge badge-secondary">{{ need.status or "-" }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.hod_approval %}
+											<span class="badge badge-success">{{ _("Approved") }}</span>
+											{% if need.hod_approved_by %}
+											<br><small class="text-muted">{{ need.hod_approved_by }}</small>
+											{% endif %}
+										{% else %}
+											<span class="badge badge-warning">{{ _("Pending") }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.hr_approval %}
+											<span class="badge badge-success">{{ _("Approved") }}</span>
+											{% if need.hr_approved_by %}
+											<br><small class="text-muted">{{ need.hr_approved_by }}</small>
+											{% endif %}
+										{% else %}
+											<span class="badge badge-warning">{{ _("Pending") }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.estimated_cost_formatted %}
+											{{ need.estimated_cost_formatted }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										<a href="/app/training-need/{{ need.name }}" class="btn btn-xs btn-primary" target="_blank">
+											<i class="fa fa-eye"></i> {{ _("View") }}
+										</a>
+									</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endfor %}
+
+	{% if not needs_by_category %}
+	<div class="row">
+		<div class="col-12">
+			<div class="alert alert-info text-center">
+				<i class="fa fa-info-circle"></i> {{ _("No training needs found matching the selected filters.") }}
+			</div>
+		</div>
+	</div>
+	{% endif %}
+		</div>
+	</div>
+</div>
+
+<script>
+// Load Workspace Sidebar
+function loadWorkspaceSidebar() {
+	if (typeof frappe === 'undefined' || !frappe.call) {
+		setTimeout(loadWorkspaceSidebar, 100);
+		return;
+	}
+	
+	frappe.call({
+		method: 'frappe.desk.desktop.get_workspace_sidebar_items',
+		callback: function(r) {
+			if (r && r.message && r.message.pages) {
+				const hasAccess = r.message.has_access || false;
+				let pages = r.message.pages;
+				
+				// Filter hidden pages
+				pages = pages.filter(p => {
+					const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+					if (!isPublic) {
+						return p.for_user === frappe.session.user;
+					}
+					const isHidden = p.is_hidden === 1 || p.is_hidden === true || p.is_hidden === '1' || p.is_hidden === 'True';
+					return !isHidden;
+				});
+				
+				renderSidebar(pages, hasAccess);
+			}
+		}
+	});
+}
+
+function renderSidebar(pages, hasAccess) {
+	const $sidebar = $('#sidebar-content');
+	if (!$sidebar.length) return;
+	
+	// Helper function to create slug
+	function createSlug(text) {
+		if (!text) return '';
+		if (typeof frappe !== 'undefined' && frappe.router && frappe.router.slug) {
+			return frappe.router.slug(text);
+		}
+		return String(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+	}
+	
+	// Helper function to escape HTML
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	
+	// Helper function to get icon HTML
+	function getIconHtml(icon, isPrivate, indicatorColor) {
+		if (isPrivate) {
+			return `<span class="sidebar-item-icon"><span class="indicator ${indicatorColor || 'yellow'}"></span></span>`;
+		}
+		if (typeof frappe !== 'undefined' && frappe.utils && frappe.utils.icon) {
+			return `<span class="sidebar-item-icon">${frappe.utils.icon(icon || 'folder-normal', 'md')}</span>`;
+		}
+		return `<span class="sidebar-item-icon"><i class="fa fa-folder"></i></span>`;
+	}
+	
+	// Filter and validate pages
+	const validPages = (pages || []).filter(p => p && p.title);
+	
+	// Helper function to check if a page should be shown (not hidden)
+	function isPageVisible(page) {
+		const isHidden = page.is_hidden === 1 || page.is_hidden === true || page.is_hidden === '1' || page.is_hidden === 'True';
+		return !isHidden;
+	}
+	
+	// Group pages by public/private
+	const publicPages = validPages.filter(p => {
+		const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+		if (!isPublic) return false;
+		if (p.title === 'Welcome Workspace') return false;
+		return isPageVisible(p);
+	});
+	
+	const privatePages = validPages.filter(p => {
+		if (p.public) return false;
+		return p.for_user === frappe.session.user;
+	});
+	
+	let html = '';
+	
+	// Public Pages Section
+	if (publicPages.length > 0) {
+		html += '<div class="standard-sidebar-label"><span>PUBLIC</span></div>';
+		
+		const rootPages = publicPages.filter(p => !p.parent_page || p.parent_page === '' || p.parent_page === null);
+		const childPages = publicPages.filter(p => p.parent_page && p.parent_page !== '' && p.parent_page !== null);
+		
+		rootPages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, false);
+			
+			const children = childPages.filter(child => 
+				child.parent_page === page.title && isPageVisible(child)
+			);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+			
+			if (children.length > 0) {
+				children.forEach(function(child) {
+					if (!child.title) return;
+					const childSlug = createSlug(child.title);
+					const childIsActive = currentPath.includes(childSlug);
+					const childTitle = escapeHtml(child.title);
+					const childIconHtml = getIconHtml(child.icon, false);
+					
+					html += `
+						<div class="desk-sidebar-item standard-sidebar-item" style="padding-left: 20px;">
+							<a href="/app/${childSlug}" class="item-anchor" title="${childTitle}">
+								${childIconHtml}
+								<span class="sidebar-item-label">${childTitle}</span>
+							</a>
+						</div>
+					`;
+				});
+			}
+		});
+	}
+	
+	// Private Pages Section
+	if (privatePages.length > 0) {
+		html += '<div class="standard-sidebar-label" style="margin-top: 20px;"><span>PERSONAL</span></div>';
+		privatePages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const indicatorColor = page.indicator_color || 'yellow';
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, true, indicatorColor);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/private/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+		});
+	}
+	
+	$sidebar.html(html || '<div class="text-muted">No workspace pages available</div>');
+}
+
+// Wait for jQuery and Frappe
+function waitForJQuery(callback) {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForJQuery(callback);
+		}, 100);
+	}
+}
+
+function waitForFrappe(callback) {
+	if (typeof frappe !== 'undefined' && frappe.call) {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForFrappe(callback);
+		}, 100);
+	}
+}
+
+// Ensure page header styling is applied - using setAttribute for maximum force
+function applyPageHeaderStyles() {
+	const header = document.getElementById('custom-page-header');
+	const title = document.getElementById('custom-page-title');
+	
+	if (header) {
+		header.setAttribute('style', 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;');
+		// Also use jQuery as fallback
+		if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+			$('#custom-page-header, .custom-purple-header').css({
+				'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+				'background-color': '#667eea',
+				'padding': '20px 30px',
+				'border-radius': '8px',
+				'box-shadow': '0 2px 4px rgba(0,0,0,0.1)',
+				'border': 'none',
+				'margin-bottom': '20px'
+			});
+		}
+	}
+	
+	if (title) {
+		title.setAttribute('style', 'color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;');
+		// Also use jQuery as fallback
+		if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+			$('#custom-page-title, .custom-purple-title').css({
+				'color': 'white',
+				'margin': '0',
+				'font-size': '24px',
+				'font-weight': '600'
+			});
+		}
+	}
+}
+
+// Initialize sidebar when Frappe is ready
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Apply page header styles immediately and on DOM ready
+		applyPageHeaderStyles();
+		setTimeout(applyPageHeaderStyles, 100);
+		setTimeout(applyPageHeaderStyles, 500);
+		waitForFrappe(function() {
+			loadWorkspaceSidebar();
+		});
+	});
+});
+</script>
+
+<style>
+	/* Adjust main content area */
+	.page-content-wrapper {
+		padding-top: 0 !important;
+	}
+	
+	.workspace-page-layout {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.layout-main-section {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.container-fluid {
+		max-width: 100% !important;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	
+	/* Page Header - Purple Gradient - Maximum Specificity with ID and Class */
+	#custom-page-header,
+	.custom-purple-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .custom-purple-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header,
+	.layout-main-section .container-fluid .row .col-12 .page-header,
+	.layout-main-section .container-fluid .page-header,
+	.container-fluid .row .col-12 .page-header,
+	.container-fluid .page-header,
+	.layout-main-section .page-header,
+	.page-header {
+		margin-bottom: 20px !important;
+		padding: 20px 30px !important;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+	}
+	
+	/* Override any inline styles */
+	#custom-page-header[style],
+	.custom-purple-header[style],
+	.page-header[style] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	}
+	
+	/* Page Title - White Text - Maximum Specificity with ID and Class */
+	#custom-page-title,
+	.custom-purple-title,
+	#custom-page-header #custom-page-title,
+	#custom-page-header .custom-purple-title,
+	.custom-purple-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+	.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.layout-main-section .container-fluid .page-header .page-title,
+	.container-fluid .row .col-12 .page-header .page-title,
+	.container-fluid .page-header .page-title,
+	.layout-main-section .page-header .page-title,
+	.page-header .page-title,
+	.page-header h1.page-title,
+	.page-header h1,
+	.page-title {
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+		color: white !important;
+	}
+	
+	/* Override any inline styles on title */
+	#custom-page-title[style],
+	.custom-purple-title[style],
+	.page-title[style],
+	.page-header h1[style] {
+		color: white !important;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.page-actions .btn {
+		margin-left: 5px;
+	}
+	
+	/* Button Styles with Gradient */
+	.btn-primary,
+	button.btn-primary,
+	a.btn-primary,
+	input[type="submit"].btn-primary,
+	input[type="button"].btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: transparent !important;
+		border: none !important;
+		color: white !important;
+		transition: all 0.3s ease;
+	}
+	
+	.btn-primary:hover,
+	button.btn-primary:hover,
+	a.btn-primary:hover,
+	input[type="submit"].btn-primary:hover,
+	input[type="button"].btn-primary:hover {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-image: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: transparent !important;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+		color: white !important;
+	}
+	
+	.btn-primary:focus,
+	.btn-primary:active,
+	button.btn-primary:focus,
+	button.btn-primary:active,
+	a.btn-primary:focus,
+	a.btn-primary:active,
+	input[type="submit"].btn-primary:focus,
+	input[type="submit"].btn-primary:active,
+	input[type="button"].btn-primary:focus,
+	input[type="button"].btn-primary:active {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-image: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: transparent !important;
+		color: white !important;
+		box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+		outline: none !important;
+	}
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+	}
+	
+	.card-header {
+		background-color: #f8f9fa;
+		border-bottom: 1px solid #dee2e6;
+		padding: 15px;
+	}
+	
+	.category-header {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+	}
+	
+	.category-header h4 {
+		color: white;
+	}
+	
+	.category-header .badge {
+		background-color: rgba(255, 255, 255, 0.2);
+		color: white;
+	}
+	
+	.stat-card {
+		padding: 20px;
+	}
+	
+	.stat-card h3 {
+		margin: 0;
+		font-size: 32px;
+		font-weight: bold;
+	}
+	
+	.table th {
+		background-color: #f8f9fa;
+		font-weight: 600;
+		font-size: 12px;
+	}
+	
+	.table td {
+		font-size: 12px;
+		vertical-align: middle;
+	}
+	
+	.badge {
+		padding: 5px 10px;
+		font-size: 11px;
+	}
+	
+	.table-responsive {
+		max-height: 600px;
+		overflow-y: auto;
+	}
+	
+	@media (max-width: 768px) {
+		.page-actions {
+			margin-top: 10px;
+		}
+		
+		.page-actions .btn {
+			display: block;
+			width: 100%;
+			margin: 5px 0;
+		}
+	}
+</style>
+{% endblock %}
+

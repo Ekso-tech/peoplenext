@@ -1,0 +1,829 @@
+/* Workspace Theme - Matching Training Calendar View */
+/* This CSS file should load last to override all other styles */
+
+/* CSS Variables Override - Must be at the top - Override everywhere */
+:root,
+[data-theme="light"],
+[data-theme="dark"],
+html,
+body,
+html[data-theme-mode],
+body[data-theme-mode],
+html[data-theme-mode="light"],
+html[data-theme-mode="dark"],
+body[data-theme-mode="light"],
+body[data-theme-mode="dark"] {
+    /* --navbar-bg: #667eea !important; Solid color fallback */
+    --bg-color: #ffffff !important;
+    --fg-color: #ffffff !important;
+    --card-bg: #ffffff !important;
+    --control-bg: #ffffff !important;
+}
+
+/* Top Navbar - Purple Gradient - Maximum Specificity */
+html body header.navbar,
+html body .navbar,
+html body .navbar-expand,
+html body .navbar.navbar-expand,
+html body header .navbar,
+body .navbar,
+body header.navbar,
+header.navbar,
+.navbar,
+.navbar-expand,
+.navbar.navbar-expand,
+header .navbar,
+.navbar[class],
+header.navbar[class] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: #667eea !important;
+    background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Override CSS variable usage */
+.navbar[style*="var(--navbar-bg)"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: #667eea !important;
+}
+
+/* Force override any inline or computed styles */
+.navbar[style],
+header.navbar[style] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: #667eea !important;
+    background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Override any inline styles or other CSS */
+.navbar[style*="background"],
+.navbar[style*="background-color"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: #667eea !important;
+}
+
+.navbar .navbar-nav a.nav-link,
+header.navbar .navbar-nav a.nav-link {
+    color: white !important;
+}
+
+#navbar-breadcrumbs > li > a,
+#navbar-breadcrumbs > li,
+header #navbar-breadcrumbs > li > a,
+header #navbar-breadcrumbs > li {
+    color: white !important;
+}
+
+#navbar-breadcrumbs > li > a::before,
+header #navbar-breadcrumbs > li > a::before {
+    color: white !important;
+}
+
+/* Left Sidebar - White Background - Maximum Specificity */
+html body .layout-side-section,
+html body .list-sidebar,
+html body .layout-side-section .list-sidebar,
+html body .list-sidebar.overlay-sidebar,
+body .layout-side-section,
+body .list-sidebar,
+.layout-side-section,
+.list-sidebar,
+.layout-side-section .list-sidebar,
+.list-sidebar.overlay-sidebar {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    --bg-color: #ffffff !important;
+}
+
+.layout-side-section .desk-sidebar,
+.list-sidebar .desk-sidebar,
+.desk-sidebar,
+body .desk-sidebar {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    --bg-color: #ffffff !important;
+}
+
+/* Override any background variables for sidebar */
+.layout-side-section,
+.list-sidebar {
+    --bg-color: #ffffff !important;
+    --fg-color: #ffffff !important;
+    --card-bg: #ffffff !important;
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+}
+
+/* Override beige/yellow backgrounds */
+.layout-side-section[style*="background"],
+.list-sidebar[style*="background"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+}
+
+/* Page Header - Purple Gradient */
+.page-head {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.page-head .page-head-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.page-head .page-title,
+.page-head h1,
+.page-head .title-text {
+    color: white !important;
+}
+
+/* Workspace Page Header Styling - ID-based for maximum specificity */
+#custom-page-header,
+.custom-purple-header,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .custom-purple-header,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+.workspace-page-layout .layout-main-section .container-fluid .page-header,
+.layout-main-section .container-fluid .row .col-12 .page-header,
+.layout-main-section .container-fluid .page-header,
+.container-fluid .row .col-12 .page-header,
+.container-fluid .page-header,
+.layout-main-section .page-header,
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: #667eea !important;
+    background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 20px 30px !important;
+    margin-bottom: 20px !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    border: none !important;
+}
+
+/* Page Title - White Text - ID-based for maximum specificity */
+#custom-page-title,
+.custom-purple-title,
+#custom-page-header #custom-page-title,
+#custom-page-header .custom-purple-title,
+.custom-purple-header .page-title,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+.layout-main-section .container-fluid .page-header .page-title,
+.container-fluid .row .col-12 .page-header .page-title,
+.container-fluid .page-header .page-title,
+.layout-main-section .page-header h1,
+.page-header h1,
+.layout-main-section .page-header .page-title,
+.page-header .page-title {
+    color: white !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    font-size: 24px !important;
+}
+
+.layout-main-section .page-header .page-title i,
+.page-header .page-title i {
+    color: white !important;
+    margin-right: 10px;
+}
+
+/* Workspace Content Area */
+.layout-main-section {
+    background: #f5f7fa !important;
+    padding: 30px !important;
+}
+
+/* Shortcut Widgets */
+.ce-block[data-type="shortcut"] .widget,
+.widget.shortcut {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    transition: all 0.3s ease !important;
+    border: 1px solid #e0e0e0 !important;
+}
+
+.ce-block[data-type="shortcut"] .widget:hover,
+.widget.shortcut:hover {
+    box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2) !important;
+    transform: translateY(-2px) !important;
+    border-color: #667eea !important;
+}
+
+.ce-block[data-type="shortcut"] .widget-title,
+.widget.shortcut .widget-title,
+.widget.shortcut-widget-box .widget-title,
+.shortcut-widget-box .widget-title,
+.widget .widget-title {
+    color: #667eea !important;
+    font-weight: 500 !important;
+}
+
+.ce-block[data-type="shortcut"] .widget-count,
+.widget.shortcut .widget-count {
+    color: #667eea !important;
+    font-weight: 600 !important;
+}
+
+/* Card Blocks */
+.ce-block[data-type="card"] {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    padding: 20px !important;
+    margin-bottom: 20px !important;
+}
+
+.ce-block[data-type="card"] .card-title,
+.widget .widget-head .widget-title,
+.widget-head .widget-label .widget-title {
+    color: #667eea !important;
+    font-weight: 600 !important;
+    font-size: 1.1rem !important;
+    margin-bottom: 15px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 2px solid #e0e0e0 !important;
+}
+
+/* Links in Cards */
+.ce-block[data-type="card"] .link-item,
+.ce-block[data-type="card"] a,
+.widget.links-widget-box .link-item,
+.links-widget-box .link-item,
+.widget .link-item,
+.link-item {
+    color: #667eea !important;
+    text-decoration: none !important;
+    padding: 10px 15px !important;
+    display: block !important;
+    border-radius: 4px !important;
+    transition: all 0.2s ease !important;
+    margin-bottom: 5px !important;
+}
+
+.ce-block[data-type="card"] .link-item:hover,
+.ce-block[data-type="card"] a:hover,
+.widget.links-widget-box .link-item:hover,
+.links-widget-box .link-item:hover,
+.widget .link-item:hover,
+.link-item:hover {
+    background: #f8f9ff !important;
+    color: #764ba2 !important;
+    padding-left: 20px !important;
+}
+
+/* Header Blocks */
+.ce-block[data-type="header"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 15px 0 !important;
+}
+
+.ce-block[data-type="header"] h4,
+.ce-block[data-type="header"] h3,
+.ce-block[data-type="header"] h2,
+.widget-group-title,
+.widget-group-head .widget-group-title {
+    color: #667eea !important;
+    font-weight: 600 !important;
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+    padding-bottom: 10px !important;
+    border-bottom: 2px solid #e0e0e0 !important;
+}
+
+/* Spacer Blocks */
+.ce-block[data-type="spacer"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 20px 0 !important;
+}
+
+/* Workspace Editor Container */
+.editor-js-container {
+    background: transparent !important;
+}
+
+.editor-js-container .ce-block {
+    margin-bottom: 20px !important;
+}
+
+/* Workspace Container */
+.workspace-container {
+    max-width: 1600px !important;
+    margin: 0 auto !important;
+}
+
+/* Additional workspace styling */
+.layout-main-section .editor-js-container {
+    padding: 0 !important;
+}
+
+/* Workspace Title, Links, and Shortcuts - Purple Theme Alignment */
+.widget .widget-label .widget-title,
+.widget-label .widget-title,
+.widget-title .ellipsis,
+.link-item .link-text,
+.link-item .ellipsis,
+.widget.shortcut-widget-box .widget-head .widget-title,
+.widget.links-widget-box .widget-head .widget-title,
+.widget-group-head .widget-group-title,
+.widget-group-title {
+    color: #667eea !important;
+}
+
+/* Shortcut widget specific styling */
+.shortcut-widget-box .widget-title,
+.shortcut-widget-box .widget-head .widget-title,
+.shortcut-widget-box .widget-label .widget-title {
+    color: #667eea !important;
+}
+
+/* Links widget specific styling */
+.links-widget-box .link-item,
+.links-widget-box .link-item .link-text,
+.links-widget-box .link-item .ellipsis {
+    color: #667eea !important;
+}
+
+/* Link icons */
+.links-widget-box .link-item svg,
+.link-item svg {
+    fill: #667eea !important;
+    stroke: #667eea !important;
+}
+
+/* List View Styling */
+.layout-main-section .frappe-list {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    padding: 15px !important;
+    margin: 15px 0 !important;
+}
+
+.list-row {
+    border-radius: 4px !important;
+    transition: all 0.2s ease !important;
+}
+
+.list-row:hover {
+    background-color: #f8f9ff !important;
+}
+
+.list-row-head {
+    background-color: #f5f7fa !important;
+    font-weight: 600 !important;
+}
+
+/* Form View Styling */
+.std-form-layout > .form-layout > .form-page {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    border: 1px solid #e0e0e0 !important;
+    padding: 20px !important;
+    margin: 15px 0 !important;
+}
+
+.form-section,
+.form-dashboard-section {
+    background: white !important;
+    border-radius: 8px !important;
+    padding: 15px !important;
+    margin-bottom: 15px !important;
+}
+
+.form-section .section-head,
+.form-dashboard-section .section-head {
+    color: #764ba2 !important;
+    font-weight: 600 !important;
+    font-size: 1.1rem !important;
+    padding: 10px 15px !important;
+    margin-bottom: 15px !important;
+    border-bottom: 2px solid #e0e0e0 !important;
+}
+
+/* Main Content Area Background */
+.layout-main-section-wrapper {
+    background: #f5f7fa !important;
+}
+
+.layout-main-section.frappe-card {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    padding: 20px !important;
+    margin: 15px !important;
+}
+
+/* List Container */
+.list-container {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    padding: 15px !important;
+}
+
+/* Form Container */
+.form-container {
+    background: white !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    padding: 20px !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .layout-main-section {
+        padding: 15px !important;
+    }
+    
+    .workspace-header,
+    .layout-main-section .page-header,
+    .page-header {
+        padding: 15px 20px !important;
+    }
+}
+
+.form-control {
+    border: 0.5px solid grey!important
+}
+
+/* Table styling in Frappe Documents */
+.form-container table,
+.form-page table,
+.std-form-layout table,
+.form-layout table,
+table.form-grid,
+table.grid-table {
+    border: 2px solid #667eea !important;
+}
+
+.form-container table td,
+.form-container table th,
+.form-page table td,
+.form-page table th,
+.std-form-layout table td,
+.std-form-layout table th,
+.form-layout table td,
+.form-layout table th,
+table.form-grid td,
+table.form-grid th,
+table.grid-table td,
+table.grid-table th {
+    border: 1px solid #667eea !important;
+}
+
+/* Child table styling - Frappe Grid System */
+/* Override CSS variables for table borders */
+.form-grid {
+    --table-border-color: #667eea !important;
+    border: 2px solid #667eea !important;
+    border-color: #667eea !important;
+    border-radius: var(--border-radius-md) !important;
+}
+
+/* Grid heading row */
+.form-grid .grid-heading-row {
+    border-bottom: 2px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+.form-grid .grid-heading-row th,
+.form-grid .grid-heading-row td,
+.form-grid .grid-heading-row .grid-static-col,
+.form-grid .grid-heading-row .row-check,
+.form-grid .grid-heading-row .row-index {
+    border-right: 1px solid #667eea !important;
+    border-left: 1px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+.form-grid .grid-heading-row th:first-child,
+.form-grid .grid-heading-row td:first-child,
+.form-grid .grid-heading-row .grid-static-col:first-child,
+.form-grid .grid-heading-row .row-check:first-child,
+.form-grid .grid-heading-row .row-index:first-child {
+    border-left: none !important;
+}
+
+.form-grid .grid-heading-row th:last-child,
+.form-grid .grid-heading-row td:last-child,
+.form-grid .grid-heading-row .grid-static-col:last-child {
+    border-right: none !important;
+}
+
+/* Grid rows container */
+.form-grid .rows,
+.form-grid .grid-body {
+    border-color: #667eea !important;
+}
+
+/* Individual grid rows */
+.form-grid .grid-row,
+.form-grid .rows .grid-row {
+    border-bottom: 1px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+/* Grid row cells - all possible selectors */
+.form-grid .grid-row td,
+.form-grid .grid-row .col,
+.form-grid .grid-row .col-sm-12,
+.form-grid .grid-row .col-sm-6,
+.form-grid .grid-row .col-sm-4,
+.form-grid .data-row,
+.form-grid .data-row .col,
+.form-grid .data-row .col-sm-12,
+.form-grid .data-row .col-sm-6,
+.form-grid .data-row .col-sm-4,
+.form-grid .rows .grid-row .data-row .col,
+.form-grid .grid-body .data-row .col,
+.form-grid .grid-row .grid-static-col {
+    border-right: 1px solid grey !important;
+    border-left: 0.3px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+.form-grid .grid-row td:first-child,
+.form-grid .grid-row .col:first-child,
+.form-grid .data-row .col:first-child,
+.form-grid .rows .grid-row .data-row .col:first-child,
+.form-grid .grid-body .data-row .col:first-child,
+.form-grid .grid-row .row-check,
+.form-grid .grid-row .row-index {
+    border-left: none !important;
+}
+
+.form-grid .grid-row td:last-child,
+.form-grid .grid-row .col:last-child,
+.form-grid .data-row .col:last-child,
+.form-grid .rows .grid-row .data-row .col:last-child,
+.form-grid .grid-body .data-row .col:last-child {
+    border-right: none !important;
+}
+
+/* Input fields inside grid cells - comprehensive selectors */
+.form-grid .grid-row .form-control,
+.form-grid .data-row .form-control,
+.form-grid .grid-row input,
+.form-grid .data-row input,
+.form-grid .grid-row select,
+.form-grid .data-row select,
+.form-grid .grid-row textarea,
+.form-grid .data-row textarea,
+.form-grid .rows .grid-row .data-row .form-control,
+.form-grid .rows .grid-row .data-row input,
+.form-grid .rows .grid-row .data-row select,
+.form-grid .grid-body .data-row .form-control,
+.form-grid .grid-body .data-row input,
+.form-grid .grid-body .data-row select,
+.form-grid .frappe-control input,
+.form-grid .frappe-control select,
+.form-grid .frappe-control textarea {
+    border: 1px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+/* Grid form head styling */
+.grid-form-head,
+.grid-form-heading {
+    border: 1px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+.grid-form-head th,
+.grid-form-heading th {
+    border: 1px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+.grid-body .data-row {
+    border: 0.5px solid #667eea !important;
+    border-color: #667eea !important;
+}
+
+/* Custom Page Headers - Matching Workspace Style - ID-based for maximum specificity */
+#custom-page-header,
+.custom-purple-header,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .custom-purple-header,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+.workspace-page-layout .layout-main-section .container-fluid .page-header,
+.workspace-page-layout .layout-main-section .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: #667eea !important;
+    background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 20px 30px !important;
+    margin-bottom: 20px !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    border: none !important;
+}
+
+/* Page Title in Workspace Layout - ID-based for maximum specificity */
+#custom-page-title,
+.custom-purple-title,
+#custom-page-header #custom-page-title,
+#custom-page-header .custom-purple-title,
+.custom-purple-header .page-title,
+.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+.workspace-page-layout .layout-main-section .page-header h1,
+.workspace-page-layout .layout-main-section .page-header .page-title {
+    color: white !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    font-size: 24px !important;
+}
+
+.workspace-page-layout .layout-main-section .page-header .page-title i,
+.workspace-page-layout .layout-main-section .page-header h1 i {
+    color: white !important;
+    margin-right: 10px !important;
+}
+
+.workspace-page-layout .layout-main-section .page-header p {
+    color: white !important;
+    opacity: 0.9 !important;
+}
+
+/* Workspace Page Layout with Sidebar */
+.workspace-page-layout {
+    display: flex;
+    min-height: calc(100vh - 60px);
+}
+
+.workspace-page-layout .layout-side-section {
+    width: 180px;
+    background: #ffffff !important;
+    padding: 15px;
+    border-right: 1px solid #e0e0e0;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.workspace-page-layout .layout-main-section {
+    flex: 1;
+    padding: 30px;
+    background: #f5f7fa !important;
+    overflow-y: auto;
+}
+
+/* Sidebar Styling */
+.workspace-page-layout .desk-sidebar {
+    background: #ffffff !important;
+}
+
+.workspace-page-layout .standard-sidebar-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 8px;
+    margin-top: 15px;
+    letter-spacing: 0.5px;
+}
+
+.workspace-page-layout .standard-sidebar-label:first-child {
+    margin-top: 0;
+}
+
+.workspace-page-layout .desk-sidebar-item {
+    margin-bottom: 3px;
+}
+
+.workspace-page-layout .desk-sidebar-item .item-anchor {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    color: #333;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    font-size: 13px;
+}
+
+.workspace-page-layout .desk-sidebar-item .item-anchor:hover {
+    background: #f8f9ff;
+    color: #667eea;
+}
+
+.workspace-page-layout .desk-sidebar-item.selected .item-anchor {
+    background: #f0f2ff;
+    color: #667eea;
+    font-weight: 500;
+}
+
+.workspace-page-layout .sidebar-item-icon {
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.workspace-page-layout .sidebar-item-label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+}
+
+.workspace-page-layout .indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Primary Button Styles - Purple Gradient - Maximum Specificity */
+html body .btn-primary,
+html body a.btn-primary,
+html body button.btn-primary,
+html body input.btn-primary,
+html body .btn-sm.btn-primary,
+html body a.btn-sm.btn-primary,
+html body button.btn-sm.btn-primary,
+html body .btn-xs.btn-primary,
+html body a.btn-xs.btn-primary,
+html body button.btn-xs.btn-primary,
+body .btn-primary,
+body a.btn-primary,
+body button.btn-primary,
+body input.btn-primary,
+body .btn-sm.btn-primary,
+body a.btn-sm.btn-primary,
+body button.btn-sm.btn-primary,
+body .btn-xs.btn-primary,
+body a.btn-xs.btn-primary,
+body button.btn-xs.btn-primary,
+.btn-primary,
+a.btn-primary,
+button.btn-primary,
+input.btn-primary,
+.btn-sm.btn-primary,
+a.btn-sm.btn-primary,
+button.btn-sm.btn-primary,
+.btn-xs.btn-primary,
+a.btn-xs.btn-primary,
+button.btn-xs.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background-color: transparent !important;
+    border: none !important;
+    color: white !important;
+}
+
+html body .btn-primary:hover,
+html body a.btn-primary:hover,
+html body button.btn-primary:hover,
+html body input.btn-primary:hover,
+html body .btn-sm.btn-primary:hover,
+html body a.btn-sm.btn-primary:hover,
+html body button.btn-sm.btn-primary:hover,
+html body .btn-xs.btn-primary:hover,
+html body a.btn-xs.btn-primary:hover,
+html body button.btn-xs.btn-primary:hover,
+body .btn-primary:hover,
+body a.btn-primary:hover,
+body button.btn-primary:hover,
+body input.btn-primary:hover,
+body .btn-sm.btn-primary:hover,
+body a.btn-sm.btn-primary:hover,
+body button.btn-sm.btn-primary:hover,
+body .btn-xs.btn-primary:hover,
+body a.btn-xs.btn-primary:hover,
+body button.btn-xs.btn-primary:hover,
+.btn-primary:hover,
+a.btn-primary:hover,
+button.btn-primary:hover,
+input.btn-primary:hover,
+.btn-sm.btn-primary:hover,
+a.btn-sm.btn-primary:hover,
+button.btn-sm.btn-primary:hover,
+.btn-xs.btn-primary:hover,
+a.btn-xs.btn-primary:hover,
+button.btn-xs.btn-primary:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+    background-image: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+    background-color: transparent !important;
+    color: white !important;
+}
+
+/* Responsive adjustments for workspace pages */
+@media (max-width: 768px) {
+    .workspace-page-layout {
+        flex-direction: column;
+    }
+    
+    .workspace-page-layout .layout-side-section {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+        max-height: 200px;
+    }
+}

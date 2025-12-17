@@ -1,0 +1,207 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:CT-{YYYY}-{MM}-{#####}",
+ "creation": "2025-01-20 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee_section",
+  "employee",
+  "employee_name",
+  "department",
+  "company",
+  "token_section",
+  "token_number",
+  "token_code",
+  "coupon_type",
+  "token_date",
+  "status_section",
+  "status",
+  "issued_section",
+  "issued_at",
+  "issued_by",
+  "redeemed_section",
+  "redeemed_at",
+  "redeemed_by",
+  "value_section",
+  "token_value",
+  "reference_section",
+  "token_booking"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee_section",
+   "fieldtype": "Section Break",
+   "label": "Employee Details"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token_section",
+   "fieldtype": "Section Break",
+   "label": "Token Details"
+  },
+  {
+   "fieldname": "token_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Token Number",
+   "reqd": 1,
+   "description": "Main token number for the date range"
+  },
+  {
+   "fieldname": "token_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Token Code",
+   "reqd": 1,
+   "unique": 1,
+   "description": "Unique code for this specific date token"
+  },
+  {
+   "fieldname": "coupon_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Coupon Type",
+   "options": "Subsidized\nNon Subsidized",
+   "reqd": 1
+  },
+  {
+   "fieldname": "token_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Token Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "default": "Issued",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Issued\nRedeemed\nExpired\nCancelled",
+   "reqd": 1
+  },
+  {
+   "fieldname": "issued_section",
+   "fieldtype": "Section Break",
+   "label": "Issued Details"
+  },
+  {
+   "fieldname": "issued_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Issued At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issued_by",
+   "fieldtype": "Link",
+   "label": "Issued By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "redeemed_section",
+   "fieldtype": "Section Break",
+   "label": "Redeemed Details"
+  },
+  {
+   "fieldname": "redeemed_at",
+   "fieldtype": "Datetime",
+   "label": "Redeemed At"
+  },
+  {
+   "fieldname": "redeemed_by",
+   "fieldtype": "Link",
+   "label": "Redeemed By",
+   "options": "User"
+  },
+  {
+   "fieldname": "value_section",
+   "fieldtype": "Section Break",
+   "label": "Token Value"
+  },
+  {
+   "fieldname": "token_value",
+   "fieldtype": "Currency",
+   "label": "Token Value",
+   "description": "Value of the token for consolidation"
+  },
+  {
+   "fieldname": "reference_section",
+   "fieldtype": "Section Break",
+   "label": "Reference"
+  },
+  {
+   "fieldname": "token_booking",
+   "fieldtype": "Link",
+   "label": "Token Booking",
+   "options": "Coupon Token Booking",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-01-20 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Coupon Token",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
+

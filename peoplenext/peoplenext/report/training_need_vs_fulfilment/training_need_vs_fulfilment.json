@@ -1,0 +1,29 @@
+{
+ "add_total_row": 1,
+ "creation": "2025-11-05 00:00:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "idx": 0,
+ "is_standard": "Yes",
+ "modified": "2025-11-05 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Need vs Fulfilment",
+ "owner": "Administrator",
+ "ref_doctype": "Training Need",
+ "report_name": "Training Need vs Fulfilment",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "System Manager"
+  }
+ ]
+}
+

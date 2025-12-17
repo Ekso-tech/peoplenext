@@ -1,0 +1,2153 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Canteen Booking") }}{% endblock %}
+
+{% block page_content %}
+<div class="workspace-page-layout" style="display: flex; min-height: calc(100vh - 60px);">
+	<!-- Left Sidebar -->
+	<div class="layout-side-section" id="workspace-sidebar" style="width: 180px; background: #ffffff; padding: 15px; border-right: 1px solid #e0e0e0; overflow-y: auto;">
+		<div class="desk-sidebar">
+			<div class="standard-sidebar-section" id="sidebar-content">
+				<div class="text-center text-muted py-5">
+					<i class="fa fa-spinner fa-spin"></i>
+					<p class="mt-2">Loading sidebar...</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Main Content -->
+	<div class="layout-main-section" style="flex: 1; padding: 30px; background: #f5f7fa; overflow-y: auto;">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<div id="custom-page-header" class="page-header custom-purple-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;">
+						<h1 id="custom-page-title" class="page-title custom-purple-title" style="color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;">{{ _("Canteen Booking") }}</h1>
+					</div>
+				</div>
+			</div>
+			{% if error %}
+			<div class="alert alert-danger">
+				<i class="fa fa-exclamation-circle"></i> {{ error }}
+			</div>
+			{% else %}
+			
+			<div class="row mb-4">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-body" style="padding: 30px;">
+							<!-- Tabs -->
+							<ul class="nav nav-tabs mb-4" role="tablist">
+				<li class="nav-item">
+					<a class="nav-link active" id="book-tab" data-toggle="tab" href="#book" role="tab">
+						<i class="fa fa-plus-circle"></i> {{ _("Book Meal") }}
+					</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link" id="my-bookings-tab" data-toggle="tab" href="#my-bookings" role="tab">
+						<i class="fa fa-list"></i> {{ _("My Bookings") }}
+					</a>
+				</li>
+				<li class="nav-item" id="kitchen-dashboard-tab-item" style="display: none;">
+					<a class="nav-link" id="kitchen-dashboard-tab" data-toggle="tab" href="#kitchen-dashboard" role="tab">
+						<i class="fa fa-dashboard"></i> {{ _("Kitchen Dashboard") }}
+					</a>
+				</li>
+			</ul>
+			
+			<!-- Tab Content -->
+			<div class="tab-content">
+				<!-- Book Meal Tab -->
+				<div class="tab-pane fade show active" id="book" role="tabpanel">
+					<div class="card" style="border: 1px solid #e0e0e0;">
+						<div class="card-body">
+							<h5 class="mb-3"><i class="fa fa-calendar"></i> {{ _("Select Date Range") }}</h5>
+							<div class="row">
+								<div class="col-md-4">
+									<div class="form-group">
+										<label for="canteen-select"><strong>{{ _("Select Canteen") }}</strong> <span class="text-danger">*</span></label>
+										<select class="form-control" id="canteen-select" required>
+											<option value="">{{ _("-- Select Canteen --") }}</option>
+											{% if canteens and canteens|length > 0 %}
+												{% for canteen in canteens %}
+												<option value="{{ canteen.name }}">{{ canteen.canteen_name }}{% if canteen.city %} - {{ canteen.city }}{% endif %}</option>
+												{% endfor %}
+											{% else %}
+												<option value="" disabled>{{ _("No canteens available. Please contact HR.") }}</option>
+											{% endif %}
+										</select>
+										<small class="form-text text-muted">{{ _("Choose the canteen for your meal booking") }}</small>
+										{% if not canteens or canteens|length == 0 %}
+										<div class="alert alert-warning mt-2" style="font-size: 0.9em;">
+											<i class="fa fa-exclamation-triangle"></i> {{ _("No active canteens found. Please ensure canteens are created and marked as active.") }}
+											<br><small>Debug: canteens defined: {{ 'Yes' if canteens is defined else 'No' }}, 
+											length: {{ canteens|length if canteens else 0 }}</small>
+										</div>
+										{% endif %}
+									</div>
+								</div>
+								<div class="col-md-4">
+									<div class="form-group">
+										<label for="from-date"><strong>{{ _("From Date") }}</strong></label>
+										<input type="date" class="form-control" id="from-date" min="{{ frappe.utils.today() }}" value="{{ frappe.utils.today() }}">
+										<small class="form-text text-muted">{{ _("Start date for booking") }}</small>
+									</div>
+								</div>
+								<div class="col-md-4">
+									<div class="form-group">
+										<label for="to-date"><strong>{{ _("To Date") }}</strong></label>
+										<input type="date" class="form-control" id="to-date" min="{{ frappe.utils.today() }}" value="{{ frappe.utils.today() }}">
+										<small class="form-text text-muted">{{ _("End date for booking") }}</small>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<button class="btn btn-sm btn-outline-primary" id="set-today-btn">
+									<i class="fa fa-calendar-check-o"></i> {{ _("Set to Today") }}
+								</button>
+								<button class="btn btn-sm btn-outline-secondary ml-2" id="set-week-btn">
+									<i class="fa fa-calendar"></i> {{ _("This Week") }}
+								</button>
+							</div>
+							<div id="date-range-info" class="alert alert-info" style="display: none;">
+								<strong>{{ _("Planning for") }}:</strong> <span id="date-range-text"></span>
+							</div>
+							
+							<!-- Booking Window Warning -->
+							<div id="booking-window-warning" class="alert alert-warning" style="display: none;">
+								<i class="fa fa-clock-o"></i> <strong>{{ _("Non-Veg Booking Window") }}:</strong> 
+								<span id="booking-window-text"></span>
+							</div>
+							
+							<!-- Cutoff Time Warning -->
+							<div id="cutoff-warning" class="alert alert-danger" style="display: none;">
+								<i class="fa fa-exclamation-triangle"></i> <strong>{{ _("Booking Cutoff") }}:</strong> 
+								<span id="cutoff-warning-text"></span>
+							</div>
+							
+							<!-- Emergency Booking Alert -->
+							<div id="emergency-booking-alert" class="alert alert-warning" style="display: none;">
+								<i class="fa fa-exclamation-circle"></i> <strong>{{ _("Emergency Booking Alert") }}:</strong> 
+								<span id="emergency-booking-text"></span>
+							</div>
+							
+							<hr>
+							
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<h5 class="mb-0"><i class="fa fa-cutlery"></i> {{ _("Available Food Items") }}</h5>
+								<button class="btn btn-sm btn-outline-primary" id="refresh-food-items-btn">
+									<i class="fa fa-refresh"></i> {{ _("Refresh") }}
+								</button>
+							</div>
+							<div id="food-items-container" class="row">
+								{% if food_items and food_items|length > 0 %}
+									{% for item in food_items %}
+									<div class="col-md-6 col-lg-4 mb-3">
+										<div class="card food-item-card" style="border: 1px solid #e0e0e0; cursor: pointer; transition: all 0.3s;" 
+											 data-item-id="{{ item.name }}" data-item-name="{{ item.food_item_name|e }}">
+											<div class="card-body">
+												<div class="d-flex justify-content-between align-items-start">
+													<div style="flex: 1;">
+														<h6 class="mb-1">{{ item.food_item_name }}</h6>
+														<div class="mb-2">
+															{% if item.type %}
+															<span class="badge badge-{{ 'success' if item.type == 'Subsidized' else 'info' }}">{{ item.type }}</span>
+															{% endif %}
+															{% if item.meal_type %}
+															<span class="badge badge-{{ 'danger' if item.meal_type == 'Non-Veg' else 'success' }} ml-1">{{ item.meal_type }}</span>
+															{% endif %}
+														</div>
+														{% if item.description %}
+														<p class="text-muted mb-0 mt-2" style="font-size: 0.85em;">{{ item.description }}</p>
+														{% endif %}
+													</div>
+													<div class="food-item-checkbox ml-3">
+														<input type="checkbox" id="food-{{ item.name }}" value="{{ item.name }}" style="width: 20px; height: 20px; cursor: pointer;">
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									{% endfor %}
+								{% else %}
+									<div class="col-12">
+										<div class="alert alert-info text-center">
+											<i class="fa fa-info-circle"></i> {{ _("No food items available at the moment. Please contact HR to add food items.") }}
+										</div>
+									</div>
+								{% endif %}
+							</div>
+							
+							<hr>
+							
+							<div class="text-center mt-4">
+								<button class="btn btn-success btn-lg" id="save-booking-btn" style="min-width: 200px;">
+									<i class="fa fa-save"></i> {{ _("Save All Bookings") }}
+								</button>
+								<button class="btn btn-secondary btn-lg ml-2" id="clear-selection-btn" style="min-width: 150px;">
+									<i class="fa fa-refresh"></i> {{ _("Clear") }}
+								</button>
+							</div>
+							<div class="mt-3">
+								<p class="text-muted text-center">
+									<small>{{ _("Select date range, choose food items, then click 'Save All Bookings' to confirm.") }}</small>
+								</p>
+							</div>
+							
+							<div id="booking-message" style="display: none; margin-top: 20px;"></div>
+						</div>
+					</div>
+				</div>
+				
+				<!-- My Bookings Tab -->
+				<div class="tab-pane fade" id="my-bookings" role="tabpanel">
+					<div class="card" style="border: 1px solid #e0e0e0;">
+						<div class="card-body">
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<h5 class="mb-0"><i class="fa fa-list"></i> {{ _("My Bookings") }}</h5>
+								<button class="btn btn-sm btn-outline-primary" id="refresh-bookings-btn">
+									<i class="fa fa-refresh"></i> {{ _("Refresh") }}
+								</button>
+							</div>
+							
+							<div id="bookings-list">
+								{% if existing_bookings %}
+								<div class="table-responsive">
+									<table class="table table-hover">
+										<thead>
+											<tr>
+												<th>{{ _("Date") }}</th>
+												<th>{{ _("Canteen") }}</th>
+												<th>{{ _("Items") }}</th>
+												<th>{{ _("Status") }}</th>
+												<th>{{ _("Actions") }}</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for date in existing_bookings.keys()|sort %}
+											{% set booking = existing_bookings[date] %}
+											<tr>
+												<td>{{ frappe.utils.formatdate(booking.date) }}</td>
+												<td>{% if booking.canteen %}{{ frappe.db.get_value("Canteen", booking.canteen, "canteen_name") or booking.canteen }}{% else %}{{ _("N/A") }}{% endif %}</td>
+												<td>
+													{% if booking.items and booking.items is iterable and booking.items is not string %}
+														{% for item in booking.items %}
+														<span class="badge badge-secondary mr-1 mb-1">{{ item.food_name }} ({{ item.quantity }})</span>
+														{% endfor %}
+													{% else %}
+														<span class="text-muted">{{ _("No items") }}</span>
+													{% endif %}
+												</td>
+												<td>
+													{% if booking.status == "Pending" %}
+														<span class="badge badge-warning">{{ booking.status }}</span>
+													{% elif booking.status == "Availed" %}
+														<span class="badge badge-success">{{ booking.status }}</span>
+													{% else %}
+														<span class="badge badge-info">{{ booking.status }}</span>
+													{% endif %}
+												</td>
+												<td>
+													{% if booking.status == "Pending" %}
+													<button class="btn btn-sm btn-danger cancel-booking-btn" 
+															data-order-name="{{ booking.name }}" 
+															data-order-date="{{ booking.date }}">
+														<i class="fa fa-times"></i> {{ _("Cancel") }}
+													</button>
+													{% else %}
+													<span class="text-muted">{{ _("No actions available") }}</span>
+													{% endif %}
+												</td>
+											</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+								</div>
+								{% else %}
+								<div class="alert alert-info text-center">
+									<i class="fa fa-info-circle"></i> {{ _("You have no upcoming bookings.") }}
+								</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+				</div>
+				
+				<!-- Kitchen Dashboard Tab (Admin Only) -->
+				<div class="tab-pane fade" id="kitchen-dashboard" role="tabpanel">
+					<div class="card" style="border: 1px solid #e0e0e0;">
+						<div class="card-body">
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<h5 class="mb-0"><i class="fa fa-dashboard"></i> {{ _("Kitchen Planning Dashboard") }}</h5>
+								<div>
+									<input type="date" class="form-control d-inline-block" id="kitchen-dashboard-date" value="{{ frappe.utils.today() }}" style="width: auto; display: inline-block;">
+									<button class="btn btn-sm btn-outline-primary ml-2" id="refresh-kitchen-dashboard-btn">
+										<i class="fa fa-refresh"></i> {{ _("Refresh") }}
+									</button>
+								</div>
+							</div>
+							
+							<div id="kitchen-dashboard-content">
+								<div class="text-center">
+									<i class="fa fa-spinner fa-spin fa-2x"></i>
+									<p>{{ _("Loading dashboard...") }}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+				</div>
+			</div>
+			{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+// Load Workspace Sidebar
+function loadWorkspaceSidebar() {
+	if (typeof frappe === 'undefined' || !frappe.call) {
+		setTimeout(loadWorkspaceSidebar, 100);
+		return;
+	}
+	
+	frappe.call({
+		method: 'frappe.desk.desktop.get_workspace_sidebar_items',
+		callback: function(r) {
+			if (r && r.message && r.message.pages) {
+				const hasAccess = r.message.has_access || false;
+				let pages = r.message.pages;
+				
+				// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+				// This ensures hidden workspaces are never shown in the sidebar
+				const beforeCount = pages.length;
+				pages = pages.filter(p => {
+					// Check if page is public (could be 1, true, '1', etc.)
+					const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+					
+					// If not public, it's a private page - keep it if it belongs to current user
+					if (!isPublic) {
+						return p.for_user === frappe.session.user;
+					}
+					
+					// For public pages, check if hidden
+					// is_hidden could be: 0, 1, false, true, '0', '1', null, undefined
+					const isHidden = p.is_hidden === 1 || p.is_hidden === true || p.is_hidden === '1' || p.is_hidden === 'True';
+					
+					// ALWAYS filter out hidden public pages (for all users)
+					return !isHidden;
+				});
+				const afterCount = pages.length;
+				if (beforeCount !== afterCount) {
+					console.log('Filtered workspaces: before', beforeCount, 'after', afterCount, 'removed', beforeCount - afterCount);
+				}
+				
+				renderSidebar(pages, hasAccess);
+			}
+		}
+	});
+}
+
+function renderSidebar(pages, hasAccess) {
+	const $sidebar = $('#sidebar-content');
+	if (!$sidebar.length) return;
+	
+	// Helper function to create slug (fallback if frappe.router is not available)
+	function createSlug(text) {
+		if (!text) return '';
+		if (typeof frappe !== 'undefined' && frappe.router && frappe.router.slug) {
+			return frappe.router.slug(text);
+		}
+		// Fallback slug function
+		return String(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+	}
+	
+	// Helper function to escape HTML
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	
+	// Helper function to get icon HTML
+	function getIconHtml(icon, isPrivate, indicatorColor) {
+		if (isPrivate) {
+			return `<span class="sidebar-item-icon"><span class="indicator ${indicatorColor || 'yellow'}"></span></span>`;
+		}
+		if (typeof frappe !== 'undefined' && frappe.utils && frappe.utils.icon) {
+			return `<span class="sidebar-item-icon">${frappe.utils.icon(icon || 'folder-normal', 'md')}</span>`;
+		}
+		return `<span class="sidebar-item-icon"><i class="fa fa-folder"></i></span>`;
+	}
+	
+	// Filter and validate pages
+	const validPages = (pages || []).filter(p => p && p.title);
+	
+	// Filter pages based on same logic as Training workspace:
+	// - For workspace managers (hasAccess): show all pages including hidden ones
+	// - For regular users: filter out hidden public pages
+	// - Exclude "Welcome Workspace" from public pages
+	const hasWorkspaceManagerAccess = hasAccess || false;
+	
+	// Helper function to check if a page should be shown (not hidden)
+	function isPageVisible(page) {
+		// Check is_hidden: treat 0/false/undefined/null as NOT hidden, 1/true/'1' as hidden
+		const isHidden = page.is_hidden === 1 || page.is_hidden === true || page.is_hidden === '1' || page.is_hidden === 'True';
+		return !isHidden;
+	}
+	
+	// Group pages by public/private with proper filtering
+	// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+	// This includes both root pages and child/nested pages
+	const publicPages = validPages.filter(p => {
+		// Check public explicitly (could be 0/1 or boolean)
+		const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+		if (!isPublic) return false;
+		if (p.title === 'Welcome Workspace') return false;
+		
+		// ALWAYS filter out hidden pages (for all users, including Workspace Managers)
+		// This applies to both root pages and child pages (parent_page != null)
+		return isPageVisible(p);
+	});
+	
+	const privatePages = validPages.filter(p => {
+		if (p.public) return false;
+		// Only show private pages that belong to current user
+		return p.for_user === frappe.session.user;
+	});
+	
+	let html = '';
+	
+	// Public Pages Section
+	if (publicPages.length > 0) {
+		html += '<div class="standard-sidebar-label"><span>PUBLIC</span></div>';
+		
+		// Separate root pages (no parent) and child pages (have parent)
+		const rootPages = publicPages.filter(p => !p.parent_page || p.parent_page === '' || p.parent_page === null);
+		const childPages = publicPages.filter(p => p.parent_page && p.parent_page !== '' && p.parent_page !== null);
+		
+		// Render root pages and their children
+		rootPages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, false);
+			
+			// Find child pages for this parent (only show visible/non-hidden children)
+			const children = childPages.filter(child => 
+				child.parent_page === page.title && isPageVisible(child)
+			);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+			
+			// Render child items if any (only visible/non-hidden ones)
+			if (children.length > 0) {
+				children.forEach(function(child) {
+					if (!child.title) return;
+					const childSlug = createSlug(child.title);
+					const childIsActive = currentPath.includes(childSlug);
+					const childTitle = escapeHtml(child.title);
+					const childIconHtml = getIconHtml(child.icon, false);
+					
+					html += `
+						<div class="desk-sidebar-item standard-sidebar-item" style="padding-left: 20px;">
+							<a href="/app/${childSlug}" class="item-anchor" title="${childTitle}">
+								${childIconHtml}
+								<span class="sidebar-item-label">${childTitle}</span>
+							</a>
+						</div>
+					`;
+				});
+			}
+		});
+	}
+	
+	// Private Pages Section
+	if (privatePages.length > 0) {
+		html += '<div class="standard-sidebar-label" style="margin-top: 20px;"><span>PERSONAL</span></div>';
+		privatePages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const indicatorColor = page.indicator_color || 'yellow';
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, true, indicatorColor);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/private/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+		});
+	}
+	
+	$sidebar.html(html || '<div class="text-muted">No workspace pages available</div>');
+}
+
+// Wait for jQuery and Frappe
+function waitForJQuery(callback) {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForJQuery(callback);
+		}, 100);
+	}
+}
+
+function waitForFrappe(callback) {
+	if (typeof frappe !== 'undefined' && frappe.call) {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForFrappe(callback);
+		}, 100);
+	}
+}
+
+// Ensure page header styling is applied - using setAttribute for maximum force
+function applyPageHeaderStyles() {
+	const header = document.getElementById('custom-page-header');
+	const title = document.getElementById('custom-page-title');
+	
+	if (header) {
+		// Use multiple methods to ensure styles are applied
+		header.setAttribute('style', 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;');
+		// Also use style.setProperty with !important
+		header.style.setProperty('background', 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 'important');
+		header.style.setProperty('background-color', '#667eea', 'important');
+		header.style.setProperty('padding', '20px 30px', 'important');
+		header.style.setProperty('border-radius', '8px', 'important');
+		header.style.setProperty('box-shadow', '0 2px 4px rgba(0,0,0,0.1)', 'important');
+		header.style.setProperty('border', 'none', 'important');
+		header.style.setProperty('margin-bottom', '20px', 'important');
+		// Also use jQuery as fallback
+		if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+			$('#custom-page-header, .custom-purple-header').css({
+				'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+				'background-color': '#667eea',
+				'padding': '20px 30px',
+				'border-radius': '8px',
+				'box-shadow': '0 2px 4px rgba(0,0,0,0.1)',
+				'border': 'none',
+				'margin-bottom': '20px'
+			});
+		}
+	}
+	
+	if (title) {
+		title.setAttribute('style', 'color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;');
+		// Also use style.setProperty with !important
+		title.style.setProperty('color', 'white', 'important');
+		title.style.setProperty('margin', '0', 'important');
+		title.style.setProperty('font-size', '24px', 'important');
+		title.style.setProperty('font-weight', '600', 'important');
+		// Also use jQuery as fallback
+		if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+			$('#custom-page-title, .custom-purple-title').css({
+				'color': 'white',
+				'margin': '0',
+				'font-size': '24px',
+				'font-weight': '600'
+			});
+		}
+	}
+}
+
+// Initialize sidebar when Frappe is ready
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Apply page header styles immediately and on DOM ready
+		applyPageHeaderStyles();
+		setTimeout(applyPageHeaderStyles, 50);
+		setTimeout(applyPageHeaderStyles, 100);
+		setTimeout(applyPageHeaderStyles, 200);
+		setTimeout(applyPageHeaderStyles, 300);
+		setTimeout(applyPageHeaderStyles, 500);
+		setTimeout(applyPageHeaderStyles, 1000);
+		waitForFrappe(function() {
+			loadWorkspaceSidebar();
+		});
+	});
+});
+
+// Also apply styles on window load as a final fallback
+window.addEventListener('load', function() {
+	setTimeout(applyPageHeaderStyles, 100);
+	setTimeout(applyPageHeaderStyles, 500);
+});
+</script>
+
+<!-- Cancellation Reason Modal -->
+<div class="modal fade" id="cancellation-modal" tabindex="-1" role="dialog">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">{{ _("Cancel Booking") }}</h5>
+				<button type="button" class="close" data-dismiss="modal">
+					<span>&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<p>{{ _("Are you sure you want to cancel this booking?") }}</p>
+				<div class="form-group">
+					<label for="cancellation-reason">{{ _("Cancellation Reason") }} <small class="text-muted">({{ _("Optional") }})</small></label>
+					<textarea class="form-control" id="cancellation-reason" rows="3" placeholder="{{ _("Please provide a reason for cancellation...") }}"></textarea>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">{{ _("Close") }}</button>
+				<button type="button" class="btn btn-danger" id="confirm-cancel-btn">{{ _("Cancel Booking") }}</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+// Store employee info
+const employee = "{{ employee }}";
+const employeeName = "{{ employee_name or employee or 'User' }}";
+
+// Store selected items by date
+let selectedByDate = {};
+
+// Store configuration
+let canteenConfig = null;
+let currentCancellationOrder = null;
+
+// Check if user is admin
+const isAdmin = {{ 'true' if is_admin else 'false' }};
+
+// Function to render food items in the DOM
+function renderFoodItems(foodItems) {
+	const container = document.getElementById('food-items-container');
+	if (!container) {
+		console.error('Food items container not found');
+		return;
+	}
+	
+	if (!foodItems || foodItems.length === 0) {
+		container.innerHTML = `
+			<div class="col-12">
+				<div class="alert alert-info text-center">
+					<i class="fa fa-info-circle"></i> {{ _("No food items available at the moment. Please contact HR to add food items.") }}
+				</div>
+			</div>
+		`;
+		return;
+	}
+	
+	let html = '';
+	foodItems.forEach(function(item) {
+		const itemName = escapeHtml(item.food_item_name || item.name);
+		const itemId = item.name;
+		const itemType = item.type || '';
+		const mealType = item.meal_type || '';
+		const itemDesc = item.description || '';
+		const badgeClass = itemType === 'Subsidized' ? 'success' : 'info';
+		const mealBadgeClass = mealType === 'Non-Veg' ? 'danger' : (mealType === 'Veg' ? 'success' : 'secondary');
+		
+		html += `
+			<div class="col-md-6 col-lg-4 mb-3">
+				<div class="card food-item-card" style="border: 1px solid #e0e0e0; cursor: pointer; transition: all 0.3s;" 
+					 data-item-id="${itemId}" data-item-name="${itemName}" data-meal-type="${mealType}">
+					<div class="card-body">
+						<div class="d-flex justify-content-between align-items-start">
+							<div style="flex: 1;">
+								<h6 class="mb-1">${itemName}</h6>
+								<div class="mb-2">
+									${itemType ? `<span class="badge badge-${badgeClass}">${escapeHtml(itemType)}</span>` : ''}
+									${mealType ? `<span class="badge badge-${mealBadgeClass} ml-1">${escapeHtml(mealType)}</span>` : ''}
+								</div>
+								${itemDesc ? `<p class="text-muted mb-0 mt-2" style="font-size: 0.85em;">${escapeHtml(itemDesc)}</p>` : ''}
+							</div>
+							<div class="food-item-checkbox ml-3">
+								<input type="checkbox" id="food-${itemId}" value="${itemId}" style="width: 20px; height: 20px; cursor: pointer;">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		`;
+	});
+	
+	container.innerHTML = html;
+	
+	// Re-initialize checkbox event listeners
+	const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+	checkboxes.forEach(function(checkbox) {
+		checkbox.addEventListener('change', function() {
+			updateCardStyle(this);
+			checkBookingWindow();
+			checkEmergencyBookingStatus();
+		});
+		updateCardStyle(checkbox);
+	});
+	
+	// Check booking window and cutoff on load
+	checkBookingWindow();
+	checkCutoffTime();
+	checkEmergencyBookingStatus();
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+	if (!text) return '';
+	const div = document.createElement('div');
+	div.textContent = text;
+	return div.innerHTML;
+}
+
+// Function to load food items from API
+function loadFoodItemsFromAPI(callback) {
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.get_all_food_items';
+	
+	// Get CSRF token
+	var csrfToken = '';
+	if (typeof frappe !== 'undefined' && frappe.csrf_token) {
+		csrfToken = frappe.csrf_token;
+	} else {
+		var metaTag = document.querySelector('meta[name="csrf-token"]');
+		if (metaTag) {
+			csrfToken = metaTag.getAttribute('content');
+		}
+	}
+	
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'GET',
+		headers: headers,
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message && r.message.success && r.message.food_items) {
+			if (callback) callback(r.message.food_items);
+		} else {
+			if (callback) callback([]);
+		}
+	})
+	.catch(function(error) {
+		console.error('Error loading food items:', error);
+		if (callback) callback([]);
+	});
+}
+
+// Define refreshFoodItems function at the top to ensure it's globally available
+function refreshFoodItems() {
+	const btn = document.getElementById('refresh-food-items-btn');
+	if (!btn) {
+		console.error('Refresh button not found');
+		return;
+	}
+	
+	btn.disabled = true;
+	btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> {{ _("Loading...") }}';
+	
+	loadFoodItemsFromAPI(function(foodItems) {
+		btn.disabled = false;
+		btn.innerHTML = '<i class="fa fa-refresh"></i> {{ _("Refresh") }}';
+		
+		if (foodItems && foodItems.length > 0) {
+			renderFoodItems(foodItems);
+			showMessage('{{ _("Food items refreshed successfully!") }}', 'success');
+		} else {
+			renderFoodItems([]);
+			showMessage('{{ _("No food items found. Please contact HR to add food items.") }}', 'warning');
+		}
+	});
+}
+
+// Initialize date pickers
+document.addEventListener('DOMContentLoaded', function() {
+	const today = new Date().toISOString().split('T')[0];
+	const fromDateInput = document.getElementById('from-date');
+	const toDateInput = document.getElementById('to-date');
+	
+	if (fromDateInput && !fromDateInput.value) {
+		fromDateInput.value = today;
+	}
+	if (toDateInput && !toDateInput.value) {
+		toDateInput.value = today;
+	}
+	
+	// Update date range info
+	updateDateRangeInfo();
+	
+	// Listen to date changes
+	if (fromDateInput) {
+		fromDateInput.addEventListener('change', function() {
+			// Ensure to-date is not before from-date
+			if (toDateInput.value && toDateInput.value < this.value) {
+				toDateInput.value = this.value;
+			}
+			updateDateRangeInfo();
+			checkBookingWindow();
+			checkCutoffTime();
+		});
+	}
+	
+	if (toDateInput) {
+		toDateInput.addEventListener('change', function() {
+			// Ensure from-date is not after to-date
+			if (fromDateInput.value && fromDateInput.value > this.value) {
+				fromDateInput.value = this.value;
+			}
+			updateDateRangeInfo();
+			checkBookingWindow();
+			checkCutoffTime();
+			checkEmergencyBookingStatus();
+		});
+	}
+	
+	// Check if food items container is empty or shows "no items" message
+	const foodItemsContainer = document.getElementById('food-items-container');
+	if (foodItemsContainer) {
+		const hasItems = foodItemsContainer.querySelectorAll('.food-item-card').length > 0;
+		const hasNoItemsMessage = foodItemsContainer.querySelector('.alert-info');
+		
+		// If no items are displayed, try to load them from API
+		if (!hasItems || hasNoItemsMessage) {
+			console.log('No food items found in initial load, fetching from API...');
+			loadFoodItemsFromAPI(function(foodItems) {
+				if (foodItems && foodItems.length > 0) {
+					renderFoodItems(foodItems);
+					console.log('Loaded ' + foodItems.length + ' food items from API');
+				} else {
+					console.log('No food items found in API either');
+				}
+			});
+		}
+	}
+	
+	// Add event listeners for buttons
+	const refreshFoodItemsBtn = document.getElementById('refresh-food-items-btn');
+	if (refreshFoodItemsBtn) {
+		refreshFoodItemsBtn.addEventListener('click', function() {
+			refreshFoodItems();
+		});
+	}
+	
+	const setTodayBtn = document.getElementById('set-today-btn');
+	if (setTodayBtn) {
+		setTodayBtn.addEventListener('click', function() {
+			setTodayRange();
+		});
+	}
+	
+	const setWeekBtn = document.getElementById('set-week-btn');
+	if (setWeekBtn) {
+		setWeekBtn.addEventListener('click', function() {
+			setWeekRange();
+		});
+	}
+	
+	
+	const saveBookingBtn = document.getElementById('save-booking-btn');
+	if (saveBookingBtn) {
+		saveBookingBtn.addEventListener('click', function() {
+			saveBooking();
+		});
+	}
+	
+	const clearSelectionBtn = document.getElementById('clear-selection-btn');
+	if (clearSelectionBtn) {
+		clearSelectionBtn.addEventListener('click', function() {
+			clearSelection();
+		});
+	}
+	
+	const refreshBookingsBtn = document.getElementById('refresh-bookings-btn');
+	if (refreshBookingsBtn) {
+		refreshBookingsBtn.addEventListener('click', function() {
+			refreshBookings();
+		});
+	}
+	
+	// Load bookings when "My Bookings" tab is clicked
+	const myBookingsTab = document.getElementById('my-bookings-tab');
+	const myBookingsPane = document.getElementById('my-bookings');
+	if (myBookingsTab && myBookingsPane) {
+		// Use Bootstrap tab event
+		myBookingsTab.addEventListener('shown.bs.tab', function() {
+			// Check if bookings list is empty or needs refresh
+			const bookingsList = document.getElementById('bookings-list');
+			if (bookingsList) {
+				const hasBookings = bookingsList.querySelector('table') || bookingsList.querySelector('.alert-info');
+				// Load bookings from API to ensure fresh data
+				loadBookingsFromAPI(function(bookings) {
+					renderBookings(bookings);
+				});
+			}
+		});
+		
+		// Also check on initial load if tab is active
+		if (myBookingsTab.classList.contains('active')) {
+			loadBookingsFromAPI(function(bookings) {
+				renderBookings(bookings);
+			});
+		}
+	}
+	
+	// Check if bookings list is empty on initial load and load from API
+	const bookingsList = document.getElementById('bookings-list');
+	if (bookingsList) {
+		const hasTable = bookingsList.querySelector('table');
+		const hasNoBookingsMessage = bookingsList.querySelector('.alert-info');
+		
+		// If no bookings are displayed, try to load them from API
+		if (!hasTable || (hasNoBookingsMessage && !hasTable)) {
+			console.log('No bookings found in initial load, fetching from API...');
+			loadBookingsFromAPI(function(bookings) {
+				if (bookings && bookings.length > 0) {
+					renderBookings(bookings);
+					console.log('Loaded ' + bookings.length + ' bookings from API');
+				} else {
+					console.log('No bookings found in API either');
+				}
+			});
+		}
+	}
+});
+
+function toggleFoodItem(itemId, itemName) {
+	const checkbox = document.getElementById('food-' + itemId);
+	if (checkbox) {
+		checkbox.checked = !checkbox.checked;
+		updateCardStyle(checkbox);
+	}
+}
+
+function updateCardStyle(checkbox) {
+	const card = checkbox.closest('.food-item-card');
+	if (card) {
+		if (checkbox.checked) {
+			card.style.borderColor = '#667eea';
+			card.style.backgroundColor = '#f0f4ff';
+		} else {
+			card.style.borderColor = '#e0e0e0';
+			card.style.backgroundColor = 'white';
+		}
+	}
+}
+
+// Update card styles on checkbox change and handle card clicks
+document.addEventListener('DOMContentLoaded', function() {
+	const checkboxes = document.querySelectorAll('#food-items-container input[type="checkbox"]');
+	checkboxes.forEach(function(checkbox) {
+		checkbox.addEventListener('change', function() {
+			updateCardStyle(this);
+		});
+		// Initialize style
+		updateCardStyle(checkbox);
+	});
+	
+	// Handle food item card clicks using event delegation
+	const foodItemsContainer = document.getElementById('food-items-container');
+	if (foodItemsContainer) {
+		foodItemsContainer.addEventListener('click', function(e) {
+			const card = e.target.closest('.food-item-card');
+			if (card && !e.target.closest('.food-item-checkbox')) {
+				const itemId = card.getAttribute('data-item-id');
+				const itemName = card.getAttribute('data-item-name');
+				if (itemId) {
+					toggleFoodItem(itemId, itemName);
+				}
+			}
+		});
+	}
+	
+	// Handle cancel booking button clicks (using event delegation)
+	document.addEventListener('click', function(e) {
+		if (e.target.closest('.cancel-booking-btn')) {
+			const btn = e.target.closest('.cancel-booking-btn');
+			const orderName = btn.getAttribute('data-order-name');
+			const orderDate = btn.getAttribute('data-order-date');
+			if (orderName) {
+				showCancellationModal(orderName, orderDate);
+			}
+		}
+	});
+	
+	// Confirm cancellation button
+	const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+	if (confirmCancelBtn) {
+		confirmCancelBtn.addEventListener('click', function() {
+			if (currentCancellationOrder) {
+				const reason = document.getElementById('cancellation-reason').value;
+				cancelBooking(currentCancellationOrder.orderName, currentCancellationOrder.orderDate, reason);
+				$('#cancellation-modal').modal('hide');
+				currentCancellationOrder = null;
+				document.getElementById('cancellation-reason').value = '';
+			}
+		});
+	}
+	
+	// Kitchen dashboard
+	if (isAdmin) {
+		document.getElementById('kitchen-dashboard-tab-item').style.display = 'block';
+		const kitchenDashboardTab = document.getElementById('kitchen-dashboard-tab');
+		if (kitchenDashboardTab) {
+			kitchenDashboardTab.addEventListener('shown.bs.tab', function() {
+				loadKitchenDashboard();
+			});
+		}
+		
+		const refreshKitchenBtn = document.getElementById('refresh-kitchen-dashboard-btn');
+		if (refreshKitchenBtn) {
+			refreshKitchenBtn.addEventListener('click', function() {
+				loadKitchenDashboard();
+			});
+		}
+		
+		const kitchenDateInput = document.getElementById('kitchen-dashboard-date');
+		if (kitchenDateInput) {
+			kitchenDateInput.addEventListener('change', function() {
+				loadKitchenDashboard();
+			});
+		}
+	}
+});
+
+function getSelectedFoodItems() {
+	const container = document.getElementById('food-items-container');
+	if (!container) {
+		console.error('Food items container not found');
+		return [];
+	}
+	
+	const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+	const selected = [];
+	checkboxes.forEach(function(checkbox) {
+		if (checkbox.value) {
+			selected.push(checkbox.value);
+		}
+	});
+	return selected;
+}
+
+function clearSelection() {
+	const checkboxes = document.querySelectorAll('#food-items-container input[type="checkbox"]');
+	checkboxes.forEach(function(checkbox) {
+		checkbox.checked = false;
+		updateCardStyle(checkbox);
+	});
+	// Clear stored selections
+	selectedByDate = {};
+}
+
+function getDateRange() {
+	const fromDate = document.getElementById('from-date').value;
+	const toDate = document.getElementById('to-date').value;
+	
+	if (!fromDate || !toDate) {
+		return [];
+	}
+	
+	const dates = [];
+	const start = new Date(fromDate);
+	const end = new Date(toDate);
+	
+	for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+		dates.push(new Date(d).toISOString().split('T')[0]);
+	}
+	
+	return dates;
+}
+
+function updateDateRangeInfo() {
+	const dates = getDateRange();
+	const infoDiv = document.getElementById('date-range-info');
+	const textSpan = document.getElementById('date-range-text');
+	
+	if (dates.length > 0) {
+		const fromDate = new Date(dates[0]);
+		const toDate = new Date(dates[dates.length - 1]);
+		
+		let dateText = '';
+		if (dates.length === 1) {
+			dateText = fromDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+		} else {
+			dateText = fromDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + 
+					   ' - ' + 
+					   toDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) +
+					   ' (' + dates.length + ' {{ _("days") }})';
+		}
+		
+		textSpan.textContent = dateText;
+		infoDiv.style.display = 'block';
+	} else {
+		infoDiv.style.display = 'none';
+	}
+}
+
+function setTodayRange() {
+	const today = new Date().toISOString().split('T')[0];
+	document.getElementById('from-date').value = today;
+	document.getElementById('to-date').value = today;
+	updateDateRangeInfo();
+}
+
+function setWeekRange() {
+	const today = new Date();
+	const dayOfWeek = today.getDay();
+	const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1); // Adjust when day is Sunday
+	const monday = new Date(today.setDate(diff));
+	const friday = new Date(monday);
+	friday.setDate(monday.getDate() + 4); // Monday to Friday
+	
+	document.getElementById('from-date').value = monday.toISOString().split('T')[0];
+	document.getElementById('to-date').value = friday.toISOString().split('T')[0];
+	updateDateRangeInfo();
+}
+
+function applyToRange() {
+	const dates = getDateRange();
+	const selectedItems = getSelectedFoodItems();
+	
+	if (dates.length === 0) {
+		showMessage('{{ _("Please select a valid date range.") }}', 'warning');
+		return;
+	}
+	
+	if (selectedItems.length === 0) {
+		showMessage('{{ _("Please select at least one food item.") }}', 'warning');
+		return;
+	}
+	
+	// Store selections for each date
+	dates.forEach(function(date) {
+		selectedByDate[date] = selectedItems.slice();
+	});
+	
+	showMessage("{{ _('Selections applied to date range. Click Save All Bookings to confirm.') }}", 'success');
+}
+
+function checkEmergencyBooking(dates, foodItems, callback) {
+	// Check if any booking in the date range falls into emergency category
+	// This happens when current time has passed normal cutoff but before emergency cutoff
+	const today = new Date().toISOString().split('T')[0];
+	const isToday = dates.includes(today);
+	
+	if (!isToday || !foodItems || foodItems.length === 0) {
+		callback(false, null);
+		return;
+	}
+	
+	// Check emergency booking status via API
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.check_emergency_booking_status';
+	var data = {
+		date: today,
+		food_items: JSON.stringify(foodItems)
+	};
+	
+	var csrfToken = getCSRFToken();
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'POST',
+		headers: headers,
+		body: JSON.stringify(data),
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message && r.message.success) {
+			callback(r.message.is_emergency, {
+				count: r.message.count,
+				remaining: r.message.remaining,
+				limit: r.message.limit
+			});
+		} else {
+			callback(false, null);
+		}
+	})
+	.catch(function(error) {
+		callback(false, null);
+	});
+}
+
+function getEmergencyBookingCount(date, callback) {
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.get_emergency_booking_count';
+	var data = {
+		date: date
+	};
+	
+	var csrfToken = '';
+	if (typeof frappe !== 'undefined' && frappe.csrf_token) {
+		csrfToken = frappe.csrf_token;
+	} else {
+		var metaTag = document.querySelector('meta[name="csrf-token"]');
+		if (metaTag) {
+			csrfToken = metaTag.getAttribute('content');
+		}
+	}
+	
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'POST',
+		headers: headers,
+		body: JSON.stringify(data),
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message && r.message.success) {
+			callback(r.message);
+		} else {
+			callback(null);
+		}
+	})
+	.catch(function(error) {
+		callback(null);
+	});
+}
+
+function checkEmergencyBookingStatus() {
+	// Check if current booking selection falls into emergency category
+	const dates = getDateRange();
+	const selectedItems = getSelectedFoodItems();
+	const today = new Date().toISOString().split('T')[0];
+	
+	// Only check if booking is for today
+	if (!dates.includes(today) || selectedItems.length === 0) {
+		hideEmergencyBookingAlert();
+		return;
+	}
+	
+	// Check emergency booking status via API
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.check_emergency_booking_status';
+	var data = {
+		date: today,
+		food_items: JSON.stringify(selectedItems)
+	};
+	
+	var csrfToken = getCSRFToken();
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'POST',
+		headers: headers,
+		body: JSON.stringify(data),
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message && r.message.success && r.message.is_emergency) {
+			showEmergencyBookingAlert({
+				count: r.message.count,
+				remaining: r.message.remaining,
+				limit: r.message.limit
+			});
+		} else {
+			hideEmergencyBookingAlert();
+		}
+	})
+	.catch(function(error) {
+		hideEmergencyBookingAlert();
+	});
+}
+
+function showEmergencyBookingAlert(countInfo) {
+	const alertDiv = document.getElementById('emergency-booking-alert');
+	const alertText = document.getElementById('emergency-booking-text');
+	
+	if (!alertDiv || !alertText) return;
+	
+	// Reset alert class to warning
+	alertDiv.className = 'alert alert-warning';
+	
+	if (countInfo && countInfo.remaining > 0) {
+		alertText.innerHTML = `<strong>{{ _("Emergency Booking Alert") }}:</strong> {{ _("This booking falls into Emergency Booking category. You have used") }} <strong>${countInfo.count}</strong> {{ _("out of") }} <strong>${countInfo.limit}</strong> {{ _("emergency bookings this month. Remaining:") }} <strong>${countInfo.remaining}</strong>. {{ _("Only 2 emergency bookings are allowed per month.") }}`;
+		alertDiv.style.display = 'block';
+	} else if (countInfo && countInfo.remaining === 0) {
+		alertText.innerHTML = `<strong>{{ _("Emergency Booking Alert") }}:</strong> {{ _("This booking falls into Emergency Booking category, but you have already used all") }} <strong>${countInfo.limit}</strong> {{ _("emergency bookings this month. This booking cannot be saved as an emergency booking.") }}`;
+		alertDiv.className = 'alert alert-danger';
+		alertDiv.style.display = 'block';
+	} else {
+		alertDiv.style.display = 'none';
+	}
+}
+
+function hideEmergencyBookingAlert() {
+	const alertDiv = document.getElementById('emergency-booking-alert');
+	if (alertDiv) {
+		alertDiv.style.display = 'none';
+	}
+}
+
+function saveBooking() {
+	console.log('saveBooking called');
+	const dates = getDateRange();
+	console.log('Date range:', dates);
+	
+	if (dates.length === 0) {
+		showMessage('{{ _("Please select a valid date range.") }}', 'warning');
+		return;
+	}
+	
+	// Get currently selected food items from checkboxes
+	const selectedItems = getSelectedFoodItems();
+	console.log('Selected items:', selectedItems);
+	
+	if (selectedItems.length === 0) {
+		showMessage("{{ _('Please select at least one food item.') }}", 'warning');
+		return;
+	}
+	
+	// Build meal plan object - apply current selections to all dates in range
+	const mealPlan = {};
+	dates.forEach(function(date) {
+		// Use selectedByDate if it exists for this date, otherwise use current selections
+		if (selectedByDate[date] && selectedByDate[date].length > 0) {
+			mealPlan[date] = selectedByDate[date].slice();
+		} else {
+			mealPlan[date] = selectedItems.slice();
+		}
+	});
+	
+	console.log('Meal plan:', mealPlan);
+	
+	if (Object.keys(mealPlan).length === 0) {
+		showMessage('{{ _("No items selected for the date range.") }}', 'warning');
+		return;
+	}
+	
+	// Check for emergency booking (non-blocking - show alert but proceed with save)
+	// Proceed with save immediately - emergency check is just for alerting
+	console.log('Proceeding with save...');
+	proceedWithSave(mealPlan);
+	
+	// Check emergency booking status in background and show alert if needed
+	checkEmergencyBooking(dates, selectedItems, function(isEmergency, countInfo) {
+		if (isEmergency) {
+			showEmergencyBookingAlert(countInfo);
+		} else {
+			hideEmergencyBookingAlert();
+		}
+	});
+}
+
+function proceedWithSave(mealPlan) {
+	
+	const btn = document.getElementById('save-booking-btn');
+	const messageDiv = document.getElementById('booking-message');
+	
+	btn.disabled = true;
+	btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> {{ _("Saving...") }}';
+	messageDiv.style.display = 'none';
+	
+	// Use fetch API for website pages
+	// Get selected canteen
+	const canteenSelect = document.getElementById('canteen-select');
+	const selectedCanteen = canteenSelect ? canteenSelect.value : null;
+	
+	if (!selectedCanteen) {
+		btn.disabled = false;
+		btn.innerHTML = '<i class="fa fa-save"></i> {{ _("Save All Bookings") }}';
+		showMessage('{{ _("Please select a canteen before saving bookings.") }}', 'danger');
+		return;
+	}
+	
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.save_booking_range';
+	var data = {
+		meal_plan: mealPlan,
+		canteen: selectedCanteen
+	};
+	
+	// Get CSRF token
+	var csrfToken = '';
+	if (typeof frappe !== 'undefined' && frappe.csrf_token) {
+		csrfToken = frappe.csrf_token;
+	} else {
+		var metaTag = document.querySelector('meta[name="csrf-token"]');
+		if (metaTag) {
+			csrfToken = metaTag.getAttribute('content');
+		}
+	}
+	
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'POST',
+		headers: headers,
+		body: JSON.stringify(data),
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		btn.disabled = false;
+		btn.innerHTML = '<i class="fa fa-save"></i> {{ _("Save All Bookings") }}';
+		
+		if (r.message && r.message.success) {
+			showMessage(r.message.message || '{{ _("Bookings saved successfully!") }}', 'success');
+			// Clear stored selections
+			selectedByDate = {};
+			clearSelection();
+			hideEmergencyBookingAlert();
+			// Refresh bookings list if on that tab
+			if (document.getElementById('my-bookings-tab').classList.contains('active')) {
+				setTimeout(function() {
+					refreshBookings();
+				}, 500);
+			}
+		} else {
+			var errorMsg = r.message && r.message.message ? r.message.message : r.exc || '{{ _("Failed to save bookings. Please try again.") }}';
+			showMessage(errorMsg, 'danger');
+		}
+	})
+	.catch(function(error) {
+		btn.disabled = false;
+		btn.innerHTML = '<i class="fa fa-save"></i> {{ _("Save All Bookings") }}';
+		showMessage('{{ _("An error occurred. Please try again or contact HR.") }}', 'danger');
+	});
+}
+
+function cancelBooking(orderName, date, cancellationReason) {
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.cancel_booking';
+	var data = {
+		order_name: orderName,
+		cancellation_reason: cancellationReason || ''
+	};
+	
+	var csrfToken = getCSRFToken();
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'POST',
+		headers: headers,
+		body: JSON.stringify(data),
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message && r.message.success) {
+			let message = r.message.message || '{{ _("Booking cancelled successfully!") }}';
+			if (r.message.is_late_cancellation) {
+				message += ' {{ _("Note: This is a late cancellation.") }}';
+			}
+			showMessage(message, 'success');
+			// Refresh bookings list instead of reloading page
+			setTimeout(function() {
+				refreshBookings();
+			}, 500);
+		} else {
+			var errorMsg = r.message && r.message.message ? r.message.message : r.exc || '{{ _("Failed to cancel booking. Please try again.") }}';
+			showMessage(errorMsg, 'danger');
+		}
+	})
+	.catch(function(error) {
+		showMessage('{{ _("An error occurred. Please try again or contact HR.") }}', 'danger');
+	});
+}
+
+// Function to render bookings in the DOM
+function renderBookings(bookings) {
+	const bookingsList = document.getElementById('bookings-list');
+	if (!bookingsList) {
+		console.error('Bookings list container not found');
+		return;
+	}
+	
+	if (!bookings || bookings.length === 0) {
+		bookingsList.innerHTML = `
+			<div class="alert alert-info text-center">
+				<i class="fa fa-info-circle"></i> {{ _("You have no upcoming bookings.") }}
+			</div>
+		`;
+		return;
+	}
+	
+	// Sort bookings by date
+	bookings.sort(function(a, b) {
+		return new Date(a.date) - new Date(b.date);
+	});
+	
+	let html = `
+		<div class="table-responsive">
+			<table class="table table-hover">
+				<thead>
+					<tr>
+						<th>{{ _("Date") }}</th>
+						<th>{{ _("Items") }}</th>
+						<th>{{ _("Status") }}</th>
+						<th>{{ _("Actions") }}</th>
+					</tr>
+				</thead>
+				<tbody>
+	`;
+	
+	bookings.forEach(function(booking) {
+		const date = new Date(booking.date);
+		const formattedDate = date.toLocaleDateString('en-US', { 
+			year: 'numeric', 
+			month: 'short', 
+			day: 'numeric' 
+		});
+		
+		let itemsHtml = '';
+		if (booking.items && booking.items.length > 0) {
+			booking.		items.forEach(function(item) {
+			const foodName = escapeHtml(item.food_name || item.food || 'Unknown');
+			const quantity = item.quantity || 1;
+			const mealType = item.meal_type || '';
+			const mealBadge = mealType ? `<span class="badge badge-${mealType === 'Non-Veg' ? 'danger' : 'success'} mr-1">${mealType}</span>` : '';
+			itemsHtml += `<span class="badge badge-secondary mr-1 mb-1">${foodName} (${quantity}) ${mealBadge}</span>`;
+		});
+		} else {
+			itemsHtml = '<span class="text-muted">{{ _("No items") }}</span>';
+		}
+		
+		let statusBadge = '';
+		if (booking.status === 'Pending') {
+			statusBadge = '<span class="badge badge-warning">Pending</span>';
+		} else if (booking.status === 'Availed') {
+			statusBadge = '<span class="badge badge-success">Availed</span>';
+		} else {
+			statusBadge = `<span class="badge badge-info">${escapeHtml(booking.status || 'Unknown')}</span>`;
+		}
+		
+		let actionsHtml = '';
+		if (booking.status === 'Pending') {
+			actionsHtml = `
+				<button class="btn btn-sm btn-danger cancel-booking-btn" 
+						data-order-name="${escapeHtml(booking.name)}" 
+						data-order-date="${escapeHtml(booking.date)}">
+					<i class="fa fa-times"></i> {{ _("Cancel") }}
+				</button>
+			`;
+		} else {
+			actionsHtml = '<span class="text-muted">{{ _("No actions available") }}</span>';
+		}
+		
+		html += `
+			<tr>
+				<td>${formattedDate}</td>
+				<td>${itemsHtml}</td>
+				<td>${statusBadge}</td>
+				<td>${actionsHtml}</td>
+			</tr>
+		`;
+	});
+	
+	html += `
+				</tbody>
+			</table>
+		</div>
+	`;
+	
+	bookingsList.innerHTML = html;
+	
+	// Re-attach event listeners for cancel buttons
+	const cancelButtons = bookingsList.querySelectorAll('.cancel-booking-btn');
+	cancelButtons.forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			const orderName = this.getAttribute('data-order-name');
+			const orderDate = this.getAttribute('data-order-date');
+			if (orderName) {
+				cancelBooking(orderName, orderDate);
+			}
+		});
+	});
+}
+
+// Function to load bookings from API
+function loadBookingsFromAPI(callback) {
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.get_my_bookings';
+	
+	// Get CSRF token
+	var csrfToken = '';
+	if (typeof frappe !== 'undefined' && frappe.csrf_token) {
+		csrfToken = frappe.csrf_token;
+	} else {
+		var metaTag = document.querySelector('meta[name="csrf-token"]');
+		if (metaTag) {
+			csrfToken = metaTag.getAttribute('content');
+		}
+	}
+	
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'GET',
+		headers: headers,
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message && r.message.bookings) {
+			if (callback) callback(r.message.bookings);
+		} else {
+			if (callback) callback([]);
+		}
+	})
+	.catch(function(error) {
+		console.error('Error loading bookings:', error);
+		if (callback) callback([]);
+	});
+}
+
+function refreshBookings() {
+	const btn = document.getElementById('refresh-bookings-btn');
+	if (btn) {
+		btn.disabled = true;
+		btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> {{ _("Loading...") }}';
+	}
+	
+	loadBookingsFromAPI(function(bookings) {
+		if (btn) {
+			btn.disabled = false;
+			btn.innerHTML = '<i class="fa fa-refresh"></i> {{ _("Refresh") }}';
+		}
+		
+		renderBookings(bookings);
+		
+		if (bookings && bookings.length > 0) {
+			showMessage('{{ _("Bookings refreshed successfully!") }}', 'success');
+		}
+	});
+}
+
+function showMessage(message, type, targetId = 'booking-message') {
+	const messageDiv = document.getElementById(targetId);
+	if (!messageDiv) return;
+	
+	const alertClass = type === 'success' ? 'alert-success' : (type === 'warning' ? 'alert-warning' : 'alert-danger');
+	const icon = type === 'success' ? 'fa-check-circle' : (type === 'warning' ? 'fa-exclamation-triangle' : 'fa-times-circle');
+	
+	messageDiv.innerHTML = `<div class="alert ${alertClass} text-center">
+		<i class="fa ${icon}"></i> <strong>${message}</strong>
+	</div>`;
+	messageDiv.style.display = 'block';
+	
+	// Auto-hide success messages
+	if (type === 'success') {
+		setTimeout(function() {
+			messageDiv.style.display = 'none';
+		}, 3000);
+	}
+}
+
+function checkBookingWindow() {
+	const selectedItems = getSelectedFoodItems();
+	const fromDate = document.getElementById('from-date').value;
+	const today = new Date().toISOString().split('T')[0];
+	
+	if (fromDate !== today || selectedItems.length === 0) {
+		document.getElementById('booking-window-warning').style.display = 'none';
+		return;
+	}
+	
+	// Check if any selected item is non-veg
+	let hasNonVeg = false;
+	selectedItems.forEach(function(itemId) {
+		const card = document.querySelector(`[data-item-id="${itemId}"]`);
+		if (card && card.getAttribute('data-meal-type') === 'Non-Veg') {
+			hasNonVeg = true;
+		}
+	});
+	
+	if (hasNonVeg) {
+		const now = new Date();
+		const currentHour = now.getHours();
+		const currentMinute = now.getMinutes();
+		const currentTime = currentHour * 60 + currentMinute;
+		
+		// Default window: 6 AM - 10 AM
+		const windowStart = 6 * 60; // 6:00 AM
+		const windowEnd = 10 * 60; // 10:00 AM
+		
+		if (currentTime < windowStart || currentTime > windowEnd) {
+			const warningDiv = document.getElementById('booking-window-warning');
+			const warningText = document.getElementById('booking-window-text');
+			warningText.textContent = '{{ _("Non-veg bookings are only allowed between 6:00 AM and 10:00 AM. Please book during this window.") }}';
+			warningDiv.style.display = 'block';
+		} else {
+			document.getElementById('booking-window-warning').style.display = 'none';
+		}
+	} else {
+		document.getElementById('booking-window-warning').style.display = 'none';
+	}
+}
+
+function checkCutoffTime() {
+	const fromDate = document.getElementById('from-date').value;
+	const today = new Date().toISOString().split('T')[0];
+	
+	if (fromDate !== today) {
+		document.getElementById('cutoff-warning').style.display = 'none';
+		return;
+	}
+	
+	// Check if we're past cutoff (2 hours before lunch, default 12:00)
+	const now = new Date();
+	const lunchHour = 12;
+	const cutoffHours = 2;
+	const cutoffTime = new Date(now);
+	cutoffTime.setHours(lunchHour - cutoffHours, 0, 0, 0);
+	
+	if (now > cutoffTime) {
+		const warningDiv = document.getElementById('cutoff-warning');
+		const warningText = document.getElementById('cutoff-warning-text');
+		warningText.textContent = '{{ _("Booking cutoff time has passed. Bookings must be made at least 2 hours before mealtime.") }}';
+		warningDiv.style.display = 'block';
+	} else {
+		document.getElementById('cutoff-warning').style.display = 'none';
+	}
+}
+
+function showCancellationModal(orderName, orderDate) {
+	currentCancellationOrder = { orderName: orderName, orderDate: orderDate };
+	$('#cancellation-modal').modal('show');
+}
+
+
+function loadKitchenDashboard() {
+	const dateInput = document.getElementById('kitchen-dashboard-date');
+	const date = dateInput ? dateInput.value : new Date().toISOString().split('T')[0];
+	const contentDiv = document.getElementById('kitchen-dashboard-content');
+	
+	contentDiv.innerHTML = '<div class="text-center"><i class="fa fa-spinner fa-spin fa-2x"></i><p>{{ _("Loading dashboard...") }}</p></div>';
+	
+	var url = '/api/method/peoplenext.peoplenext.api.canteen_booking.get_kitchen_dashboard?date=' + date;
+	var csrfToken = getCSRFToken();
+	var headers = {
+		'Content-Type': 'application/json',
+		'Accept': 'application/json'
+	};
+	if (csrfToken) {
+		headers['X-Frappe-CSRF-Token'] = csrfToken;
+	}
+	
+	fetch(url, {
+		method: 'GET',
+		headers: headers,
+		credentials: 'same-origin'
+	})
+	.then(function(response) {
+		return response.json();
+	})
+	.then(function(r) {
+		if (r.message) {
+			renderKitchenDashboard(r.message);
+		} else {
+			contentDiv.innerHTML = '<div class="alert alert-danger">{{ _("Failed to load dashboard.") }}</div>';
+		}
+	})
+	.catch(function(error) {
+		contentDiv.innerHTML = '<div class="alert alert-danger">{{ _("An error occurred.") }}</div>';
+	});
+}
+
+function renderKitchenDashboard(data) {
+	const contentDiv = document.getElementById('kitchen-dashboard-content');
+	
+	let html = `
+		<div class="row mb-4">
+			<div class="col-md-3">
+				<div class="card text-center" style="background: #e3f2fd;">
+					<div class="card-body">
+						<h3>${data.total_bookings || 0}</h3>
+						<p class="mb-0">{{ _("Total Bookings") }}</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3">
+				<div class="card text-center" style="background: #fff3e0;">
+					<div class="card-body">
+						<h3>${data.non_veg_count || 0}</h3>
+						<p class="mb-0">{{ _("Non-Veg Meals") }}</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3">
+				<div class="card text-center" style="background: #fce4ec;">
+					<div class="card-body">
+						<h3>${data.cancellations || 0}</h3>
+						<p class="mb-0">{{ _("Cancellations") }}</p>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3">
+				<div class="card text-center" style="background: #ffebee;">
+					<div class="card-body">
+						<h3>${data.late_cancellations || 0}</h3>
+						<p class="mb-0">{{ _("Late Cancellations") }}</p>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<h5 class="mb-3">{{ _("Food Item Breakdown") }}</h5>
+		<div class="table-responsive">
+			<table class="table table-bordered">
+				<thead>
+					<tr>
+						<th>{{ _("Food Item") }}</th>
+						<th>{{ _("Meal Type") }}</th>
+						<th>{{ _("Type") }}</th>
+						<th>{{ _("Count") }}</th>
+					</tr>
+				</thead>
+				<tbody>
+	`;
+	
+	if (data.food_item_counts && data.food_item_counts.length > 0) {
+		data.food_item_counts.forEach(function(item) {
+			html += `
+				<tr>
+					<td>${escapeHtml(item.food_item_name || item.name || 'N/A')}</td>
+					<td><span class="badge badge-${item.meal_type === 'Non-Veg' ? 'danger' : 'success'}">${escapeHtml(item.meal_type || 'N/A')}</span></td>
+					<td><span class="badge badge-${item.type === 'Subsidized' ? 'success' : 'info'}">${escapeHtml(item.type || 'N/A')}</span></td>
+					<td><strong>${item.count || 0}</strong></td>
+				</tr>
+			`;
+		});
+	} else {
+		html += '<tr><td colspan="4" class="text-center text-muted">{{ _("No bookings for this date") }}</td></tr>';
+	}
+	
+	html += `
+				</tbody>
+			</table>
+		</div>
+	`;
+	
+	contentDiv.innerHTML = html;
+}
+
+function getCSRFToken() {
+	var csrfToken = '';
+	if (typeof frappe !== 'undefined' && frappe.csrf_token) {
+		csrfToken = frappe.csrf_token;
+	} else {
+		var metaTag = document.querySelector('meta[name="csrf-token"]');
+		if (metaTag) {
+			csrfToken = metaTag.getAttribute('content');
+		}
+	}
+	return csrfToken;
+}
+</script>
+
+<style>
+	/* Adjust main content area */
+	.page-content-wrapper {
+		padding-top: 0 !important;
+	}
+	
+	.workspace-page-layout {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.layout-main-section {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.container-fluid {
+		max-width: 100% !important;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	
+	/* Page Header - Purple Gradient - Maximum Specificity with ID and Class */
+	#custom-page-header,
+	.custom-purple-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .custom-purple-header,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header,
+	.layout-main-section .container-fluid .row .col-12 .page-header,
+	.layout-main-section .container-fluid .page-header,
+	.container-fluid .row .col-12 .page-header,
+	.container-fluid .page-header,
+	.layout-main-section .page-header,
+	.page-header {
+		margin-bottom: 20px !important;
+		padding: 20px 30px !important;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+	}
+	
+	/* Override any inline styles */
+	#custom-page-header[style],
+	.custom-purple-header[style],
+	.page-header[style] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	}
+	
+	/* Page Title - White Text - Maximum Specificity with ID and Class */
+	#custom-page-title,
+	.custom-purple-title,
+	#custom-page-header #custom-page-title,
+	#custom-page-header .custom-purple-title,
+	.custom-purple-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+	.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.layout-main-section .container-fluid .page-header .page-title,
+	.container-fluid .row .col-12 .page-header .page-title,
+	.container-fluid .page-header .page-title,
+	.layout-main-section .page-header .page-title,
+	.page-header .page-title,
+	.page-header h1.page-title,
+	.page-header h1,
+	.page-title {
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+		color: white !important;
+	}
+	
+	/* Override any inline styles on title */
+	#custom-page-title[style],
+	.custom-purple-title[style],
+	.page-title[style],
+	.page-header h1[style] {
+		color: white !important;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.page-actions .btn {
+		margin-left: 5px;
+	}
+	
+	/* Button Styles with Gradient */
+	.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		border: none !important;
+		color: white !important;
+		transition: all 0.3s ease;
+	}
+	
+	.btn-primary:hover {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+		color: white !important;
+	}
+	
+	.btn-primary:focus,
+	.btn-primary:active {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		color: white !important;
+		box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+	}
+	
+	.desk-sidebar .standard-sidebar-label,
+	.standard-sidebar-label {
+		font-size: 11px;
+		color: #888;
+		text-transform: uppercase;
+		margin-top: 20px;
+		margin-bottom: 5px;
+		padding: 0 10px;
+	}
+	
+	.desk-sidebar-item {
+		margin-bottom: 2px;
+	}
+	
+	.desk-sidebar-item .item-anchor {
+		display: flex;
+		align-items: center;
+		padding: 8px 10px;
+		color: #333;
+		text-decoration: none;
+		border-radius: 5px;
+		transition: background-color 0.2s ease;
+	}
+	
+	.desk-sidebar-item .item-anchor:hover {
+		background-color: #e9ecef;
+	}
+	
+	.desk-sidebar-item.selected .item-anchor {
+		background-color: #e0e0e0;
+		font-weight: bold;
+	}
+	
+	.sidebar-item-icon {
+		margin-right: 10px;
+		font-size: 16px;
+		width: 20px;
+		text-align: center;
+	}
+	
+	.sidebar-item-label {
+		font-size: 14px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	
+	/* Indicator for private pages */
+	.sidebar-item-icon .indicator {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background-color: #ccc;
+	}
+	
+	.sidebar-item-icon .indicator.red { background-color: #dc3545; }
+	.sidebar-item-icon .indicator.green { background-color: #28a745; }
+	.sidebar-item-icon .indicator.blue { background-color: #007bff; }
+	.sidebar-item-icon .indicator.yellow { background-color: #ffc107; }
+	.sidebar-item-icon .indicator.orange { background-color: #fd7e14; }
+	.sidebar-item-icon .indicator.purple { background-color: #6f42c1; }
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+		border-radius: 10px;
+	}
+	
+	.nav-tabs .nav-link {
+		border: none;
+		border-bottom: 2px solid transparent;
+		color: #666;
+		padding: 12px 20px;
+	}
+	
+	.nav-tabs .nav-link.active {
+		border-bottom-color: #667eea;
+		color: #667eea;
+		font-weight: 600;
+	}
+	
+	.food-item-card:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+	}
+	
+	.badge {
+		padding: 6px 12px;
+		font-size: 12px;
+	}
+	
+	.btn-lg {
+		padding: 12px 30px;
+		font-size: 16px;
+	}
+	
+	.table th {
+		background-color: #f8f9fa;
+		font-weight: 600;
+	}
+	
+	/* Final override - Maximum specificity to ensure header styles are applied */
+	html body .workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		padding: 20px 30px !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+		margin-bottom: 20px !important;
+	}
+	
+	html body .workspace-page-layout .layout-main-section .container-fluid .row .col-12 #custom-page-header #custom-page-title {
+		color: white !important;
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+	}
+</style>
+{% endblock %}
+

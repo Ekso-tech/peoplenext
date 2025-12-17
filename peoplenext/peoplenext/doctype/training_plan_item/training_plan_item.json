@@ -1,0 +1,191 @@
+{
+ "actions": [],
+ "creation": "2025-11-05 00:00:00",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+  "field_order": [
+  "training_date",
+  "training_to_date",
+  "faculty",
+  "calendar_topic",
+  "training_topic",
+  "training_category",
+  "column_break_topic",
+  "training_time_from",
+  "training_time_to",
+  "duration_hours",
+  "section_break_participants",
+  "selected_training_needs",
+  "selected_employees",
+  "section_break_batch",
+  "batch_number",
+  "section_break_fac",
+  "trainer_name",
+  "trainer_type",
+  "column_break_train",
+  "department",
+  "expected_participants",
+  "venue"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "training_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Training From Date",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "calendar_topic",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Calendar Topic Reference",
+   "description": "Reference to Training Plan Calendar Item (child table row name)"
+  },
+  {
+   "columns": 3,
+   "fieldname": "training_topic",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Training Topic",
+   "options": "Training Topic",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "training_category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "options": "Technical\nManagerial\nEHS\nLegal\nBehavioral",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_topic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 1,
+   "fieldname": "training_time_from",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Time From",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "training_time_to",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Time To",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "duration_hours",
+   "fieldtype": "Float",
+   "label": "Duration (Hours)",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_participants",
+   "fieldtype": "Section Break",
+   "label": "Participants"
+  },
+  {
+   "fieldname": "selected_training_needs",
+   "fieldtype": "Small Text",
+   "label": "Selected Training Needs",
+   "description": "Comma-separated list of Training Need IDs",
+   "read_only": 1
+  },
+  {
+   "fieldname": "selected_employees",
+   "fieldtype": "Small Text",
+   "label": "Selected Employees (JSON)",
+   "description": "JSON array of employee IDs selected for this training",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_batch",
+   "fieldtype": "Section Break",
+   "label": "Batch Information"
+  },
+  {
+   "fieldname": "batch_number",
+   "fieldtype": "Int",
+   "label": "Batch Number",
+   "description": "Batch number for this training (e.g., 1, 2, 3)",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_fac",
+   "fieldtype": "Section Break",
+   "label": "Additional Details"
+  },
+  {
+   "fieldname": "trainer_name",
+   "fieldtype": "Data",
+   "label": "Trainer/Faculty Name"
+  },
+  {
+   "fieldname": "trainer_type",
+   "fieldtype": "Select",
+   "label": "Trainer Type",
+   "options": "Internal\nExternal"
+  },
+  {
+   "fieldname": "column_break_train",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "expected_participants",
+   "fieldtype": "Int",
+   "label": "Expected Participants",
+   "read_only": 1
+  },
+  {
+   "fieldname": "venue",
+   "fieldtype": "Data",
+   "label": "Venue",
+   "read_only": 1
+  },
+  {
+   "fieldname": "training_to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Training To Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "faculty",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Faculty"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-11-18 21:26:55.891889",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Plan Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

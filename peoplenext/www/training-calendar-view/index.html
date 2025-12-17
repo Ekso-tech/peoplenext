@@ -1,0 +1,1097 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Training Calendar") }}{% endblock %}
+
+{% block page_content %}
+<div class="workspace-page-layout" style="display: flex; min-height: calc(100vh - 60px);">
+	<!-- Left Sidebar -->
+	<div class="layout-side-section" id="workspace-sidebar" style="width: 180px; background: #ffffff; padding: 15px; border-right: 1px solid #e0e0e0; overflow-y: auto;">
+		<div class="desk-sidebar">
+			<div class="standard-sidebar-section" id="sidebar-content">
+				<div class="text-center text-muted py-5">
+					<i class="fa fa-spinner fa-spin"></i>
+					<p class="mt-2">Loading sidebar...</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- Main Content -->
+	<div class="layout-main-section" style="flex: 1; padding: 30px; background: #f5f7fa; overflow-y: auto;">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-12">
+					<div class="page-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; background-color: #667eea !important; padding: 20px 30px !important; border-radius: 8px !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important; border: none !important; margin-bottom: 20px !important;">
+						<h1 class="page-title" style="color: white !important; margin: 0 !important; font-size: 24px !important; font-weight: 600 !important;">{{ _("Training Calendar") }}</h1>
+					</div>
+				</div>
+			</div>
+
+			<!-- Year Selector -->
+			<div class="row mb-4">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-header">
+							<h5 class="mb-0">{{ _("Select Year") }}</h5>
+						</div>
+						<div class="card-body">
+							<div class="row">
+								<div class="col-md-3">
+									<label>{{ _("Year") }}</label>
+									<select class="form-control" id="year-selector">
+										{% if available_years is defined %}
+											{% for y in available_years %}
+											<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+											{% endfor %}
+										{% else %}
+											{% set current_year = 2025 %}
+											{% for y in range(current_year, current_year + 3) %}
+											<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+											{% endfor %}
+										{% endif %}
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>&nbsp;</label><br>
+									<button class="btn btn-primary" onclick="window.loadCalendar()">
+										<i class="fa fa-refresh"></i> {{ _("Load Calendar") }}
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+			<!-- Calendar Info -->
+			<div class="row mb-4">
+				<div class="col-12">
+					<div id="calendar-info">
+						{% if has_calendar and calendar %}
+						<div class="card">
+							<div class="card-header">
+								<h5 class="mb-0">{{ _("Calendar Information") }}</h5>
+							</div>
+							<div class="card-body">
+								<div class="row text-center">
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-info">{{ calendar.status }}</h3>
+											<p class="text-muted">{{ _("Status") }}</p>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-primary">{{ calendar.total_trainings or 0 }}</h3>
+											<p class="text-muted">{{ _("Total Trainings") }}</p>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-success">{{ calendar.total_participants or 0 }}</h3>
+											<p class="text-muted">{{ _("Total Participants") }}</p>
+										</div>
+									</div>
+									<div class="col-md-3">
+										<div class="stat-card">
+											<h3 class="text-warning">{{ calendar.total_duration_days or 0 }}</h3>
+											<p class="text-muted">{{ _("Total Duration (days)") }}</p>
+										</div>
+									</div>
+								</div>
+								{% if calendar.prepared_by %}
+								<div class="mt-3 text-center">
+									<small class="text-muted">{{ _("Prepared by") }}: {{ calendar.prepared_by }} on {{ calendar.prepared_date }}</small>
+								</div>
+								{% endif %}
+							</div>
+						</div>
+						{% else %}
+						<div class="alert alert-warning">
+							<i class="fa fa-info-circle"></i> {{ _("No training calendar found for year") }} {{ year }}. 
+							{% if can_edit %}
+							<a href="/app/training-calendar/new?year={{ year }}">{{ _("Create one now") }}</a>
+							{% endif %}
+						</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+			
+			<!-- Monthly Calendar View -->
+			<div class="row mb-4">
+				<div class="col-12">
+					<div class="card">
+						<div class="card-header">
+							<h5 class="mb-0">{{ _("Training Calendar") }}</h5>
+						</div>
+						<div class="card-body">
+							<div id="calendar-container">
+								<div class="text-center text-muted py-5">
+									<i class="fa fa-spinner fa-spin fa-2x"></i>
+									<p class="mt-2">{{ _("Loading calendar...") }}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+// Load Workspace Sidebar
+function loadWorkspaceSidebar() {
+	if (typeof frappe === 'undefined' || !frappe.call) {
+		setTimeout(loadWorkspaceSidebar, 100);
+		return;
+	}
+	
+	frappe.call({
+		method: 'frappe.desk.desktop.get_workspace_sidebar_items',
+		callback: function(r) {
+			if (r && r.message && r.message.pages) {
+				const hasAccess = r.message.has_access || false;
+				let pages = r.message.pages;
+				
+				// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+				// This ensures hidden workspaces are never shown in the sidebar
+				const beforeCount = pages.length;
+				pages = pages.filter(p => {
+					// Check if page is public (could be 1, true, '1', etc.)
+					const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+					
+					// If not public, it's a private page - keep it if it belongs to current user
+					if (!isPublic) {
+						return p.for_user === frappe.session.user;
+					}
+					
+					// For public pages, check if hidden
+					// is_hidden could be: 0, 1, false, true, '0', '1', null, undefined
+					const isHidden = p.is_hidden === 1 || p.is_hidden === true || p.is_hidden === '1' || p.is_hidden === 'True';
+					
+					// ALWAYS filter out hidden public pages (for all users)
+					return !isHidden;
+				});
+				const afterCount = pages.length;
+				if (beforeCount !== afterCount) {
+					console.log('Filtered workspaces: before', beforeCount, 'after', afterCount, 'removed', beforeCount - afterCount);
+				}
+				
+				renderSidebar(pages, hasAccess);
+			}
+		}
+	});
+}
+
+function renderSidebar(pages, hasAccess) {
+	const $sidebar = $('#sidebar-content');
+	if (!$sidebar.length) return;
+	
+	// Helper function to create slug (fallback if frappe.router is not available)
+	function createSlug(text) {
+		if (!text) return '';
+		if (typeof frappe !== 'undefined' && frappe.router && frappe.router.slug) {
+			return frappe.router.slug(text);
+		}
+		// Fallback slug function
+		return String(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9-]/g, '');
+	}
+	
+	// Helper function to escape HTML
+	function escapeHtml(text) {
+		if (!text) return '';
+		const div = document.createElement('div');
+		div.textContent = text;
+		return div.innerHTML;
+	}
+	
+	// Helper function to get icon HTML
+	function getIconHtml(icon, isPrivate, indicatorColor) {
+		if (isPrivate) {
+			return `<span class="sidebar-item-icon"><span class="indicator ${indicatorColor || 'yellow'}"></span></span>`;
+		}
+		if (typeof frappe !== 'undefined' && frappe.utils && frappe.utils.icon) {
+			return `<span class="sidebar-item-icon">${frappe.utils.icon(icon || 'folder-normal', 'md')}</span>`;
+		}
+		return `<span class="sidebar-item-icon"><i class="fa fa-folder"></i></span>`;
+	}
+	
+	// Filter and validate pages
+	const validPages = (pages || []).filter(p => p && p.title);
+	
+	// Filter pages based on same logic as Training workspace:
+	// - For workspace managers (hasAccess): show all pages including hidden ones
+	// - For regular users: filter out hidden public pages
+	// - Exclude "Welcome Workspace" from public pages
+	const hasWorkspaceManagerAccess = hasAccess || false;
+	
+	// Helper function to check if a page should be shown (not hidden)
+	function isPageVisible(page) {
+		// Check is_hidden: treat 0/false/undefined/null as NOT hidden, 1/true/'1' as hidden
+		const isHidden = page.is_hidden === 1 || page.is_hidden === true || page.is_hidden === '1' || page.is_hidden === 'True';
+		return !isHidden;
+	}
+	
+	// Group pages by public/private with proper filtering
+	// ALWAYS filter hidden pages for ALL users (including Workspace Managers)
+	// This includes both root pages and child/nested pages
+	const publicPages = validPages.filter(p => {
+		// Check public explicitly (could be 0/1 or boolean)
+		const isPublic = p.public === 1 || p.public === true || p.public === '1' || p.public === 'True';
+		if (!isPublic) return false;
+		if (p.title === 'Welcome Workspace') return false;
+		
+		// ALWAYS filter out hidden pages (for all users, including Workspace Managers)
+		// This applies to both root pages and child pages (parent_page != null)
+		return isPageVisible(p);
+	});
+	
+	const privatePages = validPages.filter(p => {
+		if (p.public) return false;
+		// Only show private pages that belong to current user
+		return p.for_user === frappe.session.user;
+	});
+	
+	let html = '';
+	
+	// Public Pages Section
+	if (publicPages.length > 0) {
+		html += '<div class="standard-sidebar-label"><span>PUBLIC</span></div>';
+		
+		// Separate root pages (no parent) and child pages (have parent)
+		const rootPages = publicPages.filter(p => !p.parent_page || p.parent_page === '' || p.parent_page === null);
+		const childPages = publicPages.filter(p => p.parent_page && p.parent_page !== '' && p.parent_page !== null);
+		
+		// Render root pages and their children
+		rootPages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, false);
+			
+			// Find child pages for this parent (only show visible/non-hidden children)
+			const children = childPages.filter(child => 
+				child.parent_page === page.title && isPageVisible(child)
+			);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+			
+			// Render child items if any (only visible/non-hidden ones)
+			if (children.length > 0) {
+				children.forEach(function(child) {
+					if (!child.title) return;
+					const childSlug = createSlug(child.title);
+					const childIsActive = currentPath.includes(childSlug);
+					const childTitle = escapeHtml(child.title);
+					const childIconHtml = getIconHtml(child.icon, false);
+					
+					html += `
+						<div class="desk-sidebar-item standard-sidebar-item" style="padding-left: 20px;">
+							<a href="/app/${childSlug}" class="item-anchor" title="${childTitle}">
+								${childIconHtml}
+								<span class="sidebar-item-label">${childTitle}</span>
+							</a>
+						</div>
+					`;
+				});
+			}
+		});
+	}
+	
+	// Private Pages Section
+	if (privatePages.length > 0) {
+		html += '<div class="standard-sidebar-label" style="margin-top: 20px;"><span>PERSONAL</span></div>';
+		privatePages.forEach(function(page) {
+			if (!page.title) return;
+			const slug = createSlug(page.title);
+			const currentPath = window.location.pathname || '';
+			const isActive = currentPath.includes(slug);
+			const indicatorColor = page.indicator_color || 'yellow';
+			const pageTitle = escapeHtml(page.title);
+			const iconHtml = getIconHtml(page.icon, true, indicatorColor);
+			
+			html += `
+				<div class="desk-sidebar-item standard-sidebar-item ${isActive ? 'selected' : ''}">
+					<a href="/app/private/${slug}" class="item-anchor" title="${pageTitle}">
+						${iconHtml}
+						<span class="sidebar-item-label">${pageTitle}</span>
+					</a>
+				</div>
+			`;
+		});
+	}
+	
+	$sidebar.html(html || '<div class="text-muted">No workspace pages available</div>');
+}
+
+// Ensure page header styling is applied
+function applyPageHeaderStyles() {
+	$('.page-header').each(function() {
+		$(this).css({
+			'background': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+			'background-color': '#667eea',
+			'padding': '20px 30px',
+			'border-radius': '8px',
+			'box-shadow': '0 2px 4px rgba(0,0,0,0.1)',
+			'border': 'none',
+			'margin-bottom': '20px'
+		});
+	});
+	$('.page-header .page-title, .page-header h1').each(function() {
+		$(this).css({
+			'color': 'white',
+			'margin': '0',
+			'font-size': '24px',
+			'font-weight': '600'
+		});
+	});
+}
+
+// Initialize sidebar when Frappe is ready
+waitForJQuery(function() {
+	$(document).ready(function() {
+		// Apply page header styles immediately and on DOM ready
+		applyPageHeaderStyles();
+		setTimeout(applyPageHeaderStyles, 100);
+		setTimeout(applyPageHeaderStyles, 500);
+		waitForFrappe(function() {
+			loadWorkspaceSidebar();
+		});
+	});
+});
+
+// Initialize current year - will be set from select element
+let currentYear = null;
+
+// Wait for jQuery and Frappe
+function waitForJQuery(callback) {
+	if (typeof jQuery !== 'undefined' && typeof $ !== 'undefined') {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForJQuery(callback);
+		}, 100);
+	}
+}
+
+function waitForFrappe(callback) {
+	if (typeof frappe !== 'undefined' && frappe.call) {
+		callback();
+	} else {
+		setTimeout(function() {
+			waitForFrappe(callback);
+		}, 100);
+	}
+}
+
+// Load calendar data
+window.loadCalendar = function() {
+	waitForJQuery(function() {
+		waitForFrappe(function() {
+			const year = $('#year-selector').val();
+			currentYear = parseInt(year) || new Date().getFullYear();
+			
+			$('#calendar-container').html('<div class="text-center text-muted py-3"><i class="fa fa-spinner fa-spin"></i> Loading...</div>');
+			
+			frappe.call({
+				method: 'peoplenext.peoplenext.api.training_calendar.get_training_calendar',
+				args: {
+					year: year
+				},
+				callback: function(r) {
+					if (r && r.message && r.message.success) {
+						window.displayCalendar(r.message);
+					} else {
+						$('#calendar-container').html('<div class="alert alert-warning">' + 
+							(r.message && r.message.message ? r.message.message : 'No calendar found for this year') + 
+							'</div>');
+					}
+				},
+				error: function(r) {
+					$('#calendar-container').html('<div class="alert alert-danger">Error loading calendar. Please try again.</div>');
+					console.error('Error loading calendar:', r);
+				}
+			});
+		});
+	});
+};
+
+// Display calendar in month-wise grid
+window.displayCalendar = function(data) {
+	const monthlyData = data.monthly_data || {};
+	const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+	                   'July', 'August', 'September', 'October', 'November', 'December'];
+	
+	let html = '<div class="row">';
+	
+	monthNames.forEach(function(month, index) {
+		const monthData = monthlyData[month] || { trainings: [] };
+		const trainings = monthData.trainings || [];
+		
+		html += '<div class="col-md-4 mb-4">';
+		html += '<div class="card h-100">';
+		html += '<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">';
+		html += '<h5 class="mb-0"><i class="fa fa-calendar"></i> ' + month + '</h5>';
+		html += '<button class="btn btn-sm btn-light" onclick="window.openAddTrainingModal(\'' + month + '\')" title="Add Training Item">';
+		html += '<i class="fa fa-plus"></i> Add';
+		html += '</button>';
+		html += '</div>';
+		html += '<div class="card-body" style="min-height: 200px;">';
+		
+		if (trainings.length === 0) {
+			html += '<div class="text-muted text-center py-3">';
+			html += '<i class="fa fa-info-circle"></i><br>';
+			html += '<small>No trainings scheduled</small>';
+			html += '</div>';
+		} else {
+			trainings.forEach(function(training) {
+				html += '<div class="mb-3 p-2 border rounded" style="background-color: #f8f9fa;">';
+				html += '<strong>' + (training.topic_name || training.topic || 'N/A') + '</strong>';
+				if (training.category) {
+					html += '<span class="badge badge-secondary ml-2">' + training.category + '</span>';
+				}
+				html += '<div class="mt-2">';
+				if (training.expected_participants) {
+					html += '<small><i class="fa fa-users"></i> ' + training.expected_participants + ' participants</small> ';
+				}
+				if (training.duration_days) {
+					html += '<small><i class="fa fa-clock-o"></i> ' + training.duration_days + ' days</small>';
+				}
+				html += '</div>';
+				if (training.department_name) {
+					html += '<div class="mt-1"><small><i class="fa fa-building"></i> ' + training.department_name + '</small></div>';
+				}
+				if (training.trainer_type) {
+					html += '<div class="mt-1"><small><i class="fa fa-user"></i> ' + training.trainer_type + '</small></div>';
+				}
+				if (training.description) {
+					html += '<div class="mt-2"><small class="text-muted">' + training.description.substring(0, 100) + 
+						(training.description.length > 100 ? '...' : '') + '</small></div>';
+				}
+				html += '</div>';
+			});
+		}
+		
+		html += '</div>';
+		html += '</div>';
+		html += '</div>';
+	});
+	
+	html += '</div>';
+	
+	$('#calendar-container').html(html);
+	
+	// Update calendar info
+	if (data.calendar) {
+		const cal = data.calendar;
+		let infoHtml = '<div class="alert alert-info">';
+		infoHtml += '<div class="row">';
+		infoHtml += '<div class="col-md-3"><strong>Status:</strong> ' + cal.status + '</div>';
+		infoHtml += '<div class="col-md-3"><strong>Total Trainings:</strong> ' + (cal.total_trainings || 0) + '</div>';
+		infoHtml += '<div class="col-md-3"><strong>Total Participants:</strong> ' + (cal.total_participants || 0) + '</div>';
+		infoHtml += '<div class="col-md-3"><strong>Total Duration:</strong> ' + (cal.total_duration_days || 0) + ' days</div>';
+		infoHtml += '</div>';
+		if (cal.prepared_by) {
+			infoHtml += '<div class="mt-2"><small>Prepared by: ' + cal.prepared_by + ' on ' + cal.prepared_date + '</small></div>';
+		}
+		infoHtml += '</div>';
+		$('#calendar-info').html(infoHtml);
+	}
+};
+
+// Initialize on page load
+waitForJQuery(function() {
+	$(document).ready(function() {
+		waitForFrappe(function() {
+			window.loadCalendar();
+			
+			// Year selector change
+			$('#year-selector').on('change', function() {
+				window.loadCalendar();
+			});
+		});
+	});
+});
+
+// Open Add Training Modal
+window.openAddTrainingModal = function(month) {
+	const year = $('#year-selector').val() || currentYear || new Date().getFullYear();
+	
+	// Set the month in the form
+	$('#add-training-month').val(month);
+	$('#add-training-year').val(year);
+	
+	// Reset form
+	$('#add-training-form')[0].reset();
+	$('#add-training-month').val(month);
+	$('#add-training-year').val(year);
+	
+	// Show modal
+	$('#add-training-modal').modal('show');
+	
+	// Focus on first field
+	setTimeout(function() {
+		$('#add-training-topic').focus();
+	}, 300);
+};
+
+// Submit Add Training Form
+window.submitAddTraining = function() {
+	const form = $('#add-training-form');
+	
+	// Validate required fields
+	const month = $('#add-training-month').val();
+	const trainingTopic = $('#add-training-topic').val();
+	const year = $('#add-training-year').val();
+	
+	if (!month || !trainingTopic) {
+		frappe.show_alert({
+			message: 'Please fill in all required fields',
+			indicator: 'red'
+		}, 3);
+		return;
+	}
+	
+	// Get form values
+	const formData = {
+		year: year,
+		month: month,
+		training_topic: trainingTopic,
+		training_category: $('#add-training-category').val() || null,
+		expected_participants: $('#add-training-participants').val() || null,
+		duration_days: $('#add-training-duration').val() || null,
+		description: $('#add-training-description').val() || null,
+		department: $('#add-training-department').val() || null,
+		trainer_type: $('#add-training-trainer-type').val() || null,
+		remarks: $('#add-training-remarks').val() || null
+	};
+	
+	// Show loading
+	$('#add-training-submit-btn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Adding...');
+	
+	// Call API
+	frappe.call({
+		method: 'peoplenext.peoplenext.api.training_calendar.add_training_calendar_item',
+		args: formData,
+		callback: function(r) {
+			$('#add-training-submit-btn').prop('disabled', false).html('<i class="fa fa-plus"></i> Add Training');
+			
+			if (r && r.message && r.message.success) {
+				frappe.show_alert({
+					message: r.message.message || 'Training calendar item added successfully',
+					indicator: 'green'
+				}, 3);
+				
+				// Close modal
+				$('#add-training-modal').modal('hide');
+				
+				// Reload calendar
+				setTimeout(function() {
+					window.loadCalendar();
+				}, 500);
+			} else {
+				const errorMsg = (r && r.message && r.message.message) || (r && r.exc) || 'Error adding training item';
+				frappe.show_alert({
+					message: errorMsg,
+					indicator: 'red'
+				}, 5);
+				console.error('Error adding training item:', r);
+			}
+		},
+		error: function(r) {
+			$('#add-training-submit-btn').prop('disabled', false).html('<i class="fa fa-plus"></i> Add Training');
+			frappe.show_alert({
+				message: 'Network error. Please try again.',
+				indicator: 'red'
+			}, 3);
+			console.error('Network error:', r);
+		}
+	});
+};
+</script>
+
+<!-- Add Training Modal -->
+<div class="modal fade" id="add-training-modal" tabindex="-1" role="dialog">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+				<h5 class="modal-title">
+					<i class="fa fa-plus-circle"></i> Add Training Calendar Item
+				</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white;">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="add-training-form">
+					<input type="hidden" id="add-training-month">
+					<input type="hidden" id="add-training-year">
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Month <span class="text-danger">*</span></label>
+								<input type="text" class="form-control" id="add-training-month-display" readonly style="background-color: #f8f9fa;">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Year <span class="text-danger">*</span></label>
+								<input type="text" class="form-control" id="add-training-year-display" readonly style="background-color: #f8f9fa;">
+							</div>
+						</div>
+					</div>
+					
+					<div class="row">
+						<div class="col-md-8">
+							<div class="form-group">
+								<label>Training Topic <span class="text-danger">*</span></label>
+								<input type="text" class="form-control" id="add-training-topic" placeholder="Select Training Topic" required autocomplete="off">
+								<small class="form-text text-muted">Type to search for training topic</small>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label>Category</label>
+								<select class="form-control" id="add-training-category">
+									<option value="">Select Category</option>
+									<option value="Technical">Technical</option>
+									<option value="Managerial">Managerial</option>
+									<option value="EHS">EHS</option>
+									<option value="Legal">Legal</option>
+									<option value="Behavioral">Behavioral</option>
+								</select>
+							</div>
+						</div>
+					</div>
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Expected Participants</label>
+								<input type="number" class="form-control" id="add-training-participants" min="0" placeholder="Enter number of participants">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Duration (Days)</label>
+								<input type="number" class="form-control" id="add-training-duration" min="0" step="0.5" placeholder="Enter duration in days">
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group">
+						<label>Description</label>
+						<textarea class="form-control" id="add-training-description" rows="3" placeholder="Enter training description"></textarea>
+					</div>
+					
+					<div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Department</label>
+								<input type="text" class="form-control" id="add-training-department" placeholder="Select Department" autocomplete="off">
+								<small class="form-text text-muted">Type to search for department</small>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Trainer Type</label>
+								<select class="form-control" id="add-training-trainer-type">
+									<option value="">Select Trainer Type</option>
+									<option value="Internal">Internal</option>
+									<option value="External">External</option>
+									<option value="TBD">TBD</option>
+								</select>
+							</div>
+						</div>
+					</div>
+					
+					<div class="form-group">
+						<label>Remarks</label>
+						<textarea class="form-control" id="add-training-remarks" rows="2" placeholder="Enter any remarks"></textarea>
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+				<button type="button" class="btn btn-primary" id="add-training-submit-btn" onclick="window.submitAddTraining()">
+					<i class="fa fa-plus"></i> Add Training
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+// Initialize Training Topic and Department fields with Frappe link field
+waitForJQuery(function() {
+	waitForFrappe(function() {
+		// Initialize Training Topic as a link field
+		function initTrainingTopicField() {
+			const $field = $('#add-training-topic');
+			if ($field.length && !$field.data('initialized')) {
+				// Make it work like a Frappe link field
+				$field.on('focus', function() {
+					openLinkDialog('Training Topic', $field);
+				});
+				
+				$field.on('click', function() {
+					openLinkDialog('Training Topic', $field);
+				});
+				
+				$field.data('initialized', true);
+			}
+		}
+		
+		// Initialize Department as a link field
+		function initDepartmentField() {
+			const $field = $('#add-training-department');
+			if ($field.length && !$field.data('initialized')) {
+				$field.on('focus', function() {
+					openLinkDialog('Department', $field);
+				});
+				
+				$field.on('click', function() {
+					openLinkDialog('Department', $field);
+				});
+				
+				$field.data('initialized', true);
+			}
+		}
+		
+		// Open link dialog for selecting doctype values
+		function openLinkDialog(doctype, $field) {
+			if (typeof frappe.link_field === 'undefined') {
+				// Fallback: use search and show results in a simple dropdown
+				const query = $field.val().trim();
+				if (query.length < 2) {
+					showLinkSearchResults(doctype, $field, '');
+					return;
+				}
+				showLinkSearchResults(doctype, $field, query);
+			} else {
+				// Use Frappe's link field dialog if available
+				frappe.link_field({
+					doctype: doctype,
+					field: $field,
+					callback: function(r) {
+						if (r && r.value) {
+							$field.val(r.value);
+						}
+					}
+				});
+			}
+		}
+		
+		// Show search results in a dropdown
+		function showLinkSearchResults(doctype, $field, query) {
+			if (!query || query.length < 2) {
+				// Show a simple input prompt
+				$field.attr('placeholder', 'Type at least 2 characters to search ' + doctype);
+				return;
+			}
+			
+			frappe.call({
+				method: 'frappe.desk.search.search_link',
+				args: {
+					doctype: doctype,
+					txt: query,
+					page_length: 20
+				},
+				callback: function(r) {
+					if (r && r.message) {
+						let results = r.message;
+						if (Array.isArray(r.message)) {
+							results = r.message;
+						} else if (r.message.results && Array.isArray(r.message.results)) {
+							results = r.message.results;
+						} else if (r.message.values && Array.isArray(r.message.values)) {
+							results = r.message.values;
+						}
+						
+						if (results.length > 0) {
+							// Create dropdown
+							let dropdownHtml = '<div class="link-search-dropdown" style="position: absolute; background: white; border: 1px solid #ddd; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-height: 200px; overflow-y: auto; z-index: 10000; width: ' + $field.outerWidth() + 'px;">';
+							results.forEach(function(item) {
+								const value = item.value || item.name || '';
+								const desc = item.description || '';
+								dropdownHtml += '<div class="link-search-item" style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;" data-value="' + value + '">';
+								dropdownHtml += '<strong>' + value + '</strong>';
+								if (desc) {
+									dropdownHtml += '<br><small class="text-muted">' + desc + '</small>';
+								}
+								dropdownHtml += '</div>';
+							});
+							dropdownHtml += '</div>';
+							
+							// Remove existing dropdown
+							$field.next('.link-search-dropdown').remove();
+							
+							// Add dropdown
+							$field.after(dropdownHtml);
+							
+							// Handle click on dropdown item
+							$field.next('.link-search-dropdown').find('.link-search-item').on('click', function() {
+								const value = $(this).data('value');
+								$field.val(value);
+								$field.next('.link-search-dropdown').remove();
+							});
+							
+							// Remove dropdown on outside click
+							setTimeout(function() {
+								$(document).on('click.link-search', function(e) {
+									if (!$(e.target).closest($field).length && !$(e.target).closest('.link-search-dropdown').length) {
+										$('.link-search-dropdown').remove();
+										$(document).off('click.link-search');
+									}
+								});
+							}, 100);
+						}
+					}
+				}
+			});
+		}
+		
+		// Initialize fields when modal is shown
+		$('#add-training-modal').on('shown.bs.modal', function() {
+			initTrainingTopicField();
+			initDepartmentField();
+			
+			// Update month and year display
+			const month = $('#add-training-month').val();
+			const year = $('#add-training-year').val();
+			$('#add-training-month-display').val(month);
+			$('#add-training-year-display').val(year);
+		});
+		
+		// Also initialize on input for real-time search
+		$('#add-training-topic').on('input', function() {
+			const query = $(this).val().trim();
+			if (query.length >= 2) {
+				showLinkSearchResults('Training Topic', $(this), query);
+			} else {
+				$(this).next('.link-search-dropdown').remove();
+			}
+		});
+		
+		$('#add-training-department').on('input', function() {
+			const query = $(this).val().trim();
+			if (query.length >= 2) {
+				showLinkSearchResults('Department', $(this), query);
+			} else {
+				$(this).next('.link-search-dropdown').remove();
+			}
+		});
+	});
+});
+</script>
+
+<style>
+	/* Adjust main content area */
+	.page-content-wrapper {
+		padding-top: 0 !important;
+	}
+	
+	.workspace-page-layout {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.layout-main-section {
+		width: 100% !important;
+		max-width: 100% !important;
+	}
+	
+	.container-fluid {
+		max-width: 100% !important;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+	
+	/* Page Header - Purple Gradient - Maximum Specificity */
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header,
+	.layout-main-section .container-fluid .row .col-12 .page-header,
+	.layout-main-section .container-fluid .page-header,
+	.container-fluid .row .col-12 .page-header,
+	.container-fluid .page-header,
+	.layout-main-section .page-header,
+	.page-header {
+		margin-bottom: 20px !important;
+		padding: 20px 30px !important;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		border-radius: 8px !important;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+		border: none !important;
+	}
+	
+	/* Override any inline styles */
+	.page-header[style] {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+	}
+	
+	/* Page Title - White Text - Maximum Specificity */
+	.workspace-page-layout .layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.workspace-page-layout .layout-main-section .container-fluid .page-header .page-title,
+	.layout-main-section .container-fluid .row .col-12 .page-header .page-title,
+	.layout-main-section .container-fluid .page-header .page-title,
+	.container-fluid .row .col-12 .page-header .page-title,
+	.container-fluid .page-header .page-title,
+	.layout-main-section .page-header .page-title,
+	.page-header .page-title,
+	.page-header h1.page-title,
+	.page-header h1,
+	.page-title {
+		margin: 0 !important;
+		font-size: 24px !important;
+		font-weight: 600 !important;
+		color: white !important;
+	}
+	
+	/* Override any inline styles on title */
+	.page-title[style],
+	.page-header h1[style] {
+		color: white !important;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.page-actions .btn {
+		margin-left: 5px;
+	}
+	
+	/* Button Styles with Gradient */
+	.btn-primary {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+		background-color: #667eea !important;
+		border: none !important;
+		color: white !important;
+		transition: all 0.3s ease;
+	}
+	
+	.btn-primary:hover {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+		color: white !important;
+	}
+	
+	.btn-primary:focus,
+	.btn-primary:active {
+		background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%) !important;
+		background-color: #5568d3 !important;
+		color: white !important;
+		box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+	}
+	
+	.desk-sidebar .standard-sidebar-label {
+		font-size: 11px;
+		color: #888;
+		text-transform: uppercase;
+		margin-top: 20px;
+		margin-bottom: 5px;
+		padding: 0 10px;
+	}
+	
+	.desk-sidebar-item {
+		margin-bottom: 2px;
+	}
+	
+	.desk-sidebar-item .item-anchor {
+		display: flex;
+		align-items: center;
+		padding: 8px 10px;
+		color: #333;
+		text-decoration: none;
+		border-radius: 5px;
+		transition: background-color 0.2s ease;
+	}
+	
+	.desk-sidebar-item .item-anchor:hover {
+		background-color: #e9ecef;
+	}
+	
+	.desk-sidebar-item.selected .item-anchor {
+		background-color: #e0e0e0;
+		font-weight: bold;
+	}
+	
+	.sidebar-item-icon {
+		margin-right: 10px;
+		font-size: 16px;
+		width: 20px;
+		text-align: center;
+	}
+	
+	.sidebar-item-label {
+		font-size: 14px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	
+	/* Indicator for private pages */
+	.sidebar-item-icon .indicator {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background-color: #ccc;
+	}
+	
+	.sidebar-item-icon .indicator.red { background-color: #dc3545; }
+	.sidebar-item-icon .indicator.green { background-color: #28a745; }
+	.sidebar-item-icon .indicator.blue { background-color: #007bff; }
+	.sidebar-item-icon .indicator.yellow { background-color: #ffc107; }
+	.sidebar-item-icon .indicator.orange { background-color: #fd7e14; }
+	.sidebar-item-icon .indicator.purple { background-color: #6f42c1; }
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+	}
+	
+	.card-header {
+		background-color: #f8f9fa;
+		border-bottom: 1px solid #dee2e6;
+		padding: 15px;
+	}
+	
+	.card-header.bg-primary {
+		background-color: #667eea !important;
+	}
+.link-search-dropdown {
+	max-height: 200px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	z-index: 10000;
+}
+.link-search-item:hover {
+	background-color: #f8f9fa;
+}
+.link-search-item:last-child {
+	border-bottom: none !important;
+}
+</style>
+{% endblock %}
+

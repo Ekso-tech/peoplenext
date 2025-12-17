@@ -5,17 +5,27 @@
  "creation": "2025-09-21 13:32:27.103478",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": [
-  "section_break_8ki0",
-  "employee",
-  "date",
-  "column_break_rjks",
-  "status",
-  "section_break_csbe",
-  "food_order_detail",
-  "details",
-  "amended_from"
- ],
+  "field_order": [
+   "section_break_8ki0",
+   "employee",
+   "date",
+   "column_break_rjks",
+   "canteen",
+   "status",
+   "emergency_booking",
+   "booking_section",
+   "booked_at",
+   "booked_by",
+   "cancellation_section",
+   "cancelled_at",
+   "cancelled_by",
+   "cancellation_reason",
+   "is_late_cancellation",
+   "section_break_csbe",
+   "food_order_detail",
+   "details",
+   "amended_from"
+  ],
  "fields": [
   {
    "fieldname": "section_break_8ki0",
@@ -56,18 +66,78 @@
    "fieldname": "food_order_detail",
    "fieldtype": "Table",
    "label": "Food Order Detail",
-   "options": "Food Order Detail",
-   "reqd": 1
+   "options": "Food Order Detail"
   },
   {
    "fieldname": "column_break_rjks",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "Pending\nAvailed\nNot Availed"
+   "fieldname": "canteen",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Canteen",
+   "options": "Canteen",
+   "reqd": 1
+  },
+   {
+    "fieldname": "status",
+    "fieldtype": "Select",
+    "label": "Status",
+    "options": "Pending\nAvailed\nNot Availed\nCancelled"
+   },
+   {
+    "default": 0,
+    "fieldname": "emergency_booking",
+    "fieldtype": "Check",
+    "label": "Emergency Booking",
+    "description": "Emergency booking (limited to 2 per month per employee)"
+   },
+   {
+    "fieldname": "booking_section",
+    "fieldtype": "Section Break",
+    "label": "Booking Details"
+   },
+  {
+   "fieldname": "booked_at",
+   "fieldtype": "Datetime",
+   "label": "Booked At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "booked_by",
+   "fieldtype": "Link",
+   "label": "Booked By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancellation_section",
+   "fieldtype": "Section Break",
+   "label": "Cancellation Details"
+  },
+  {
+   "fieldname": "cancelled_at",
+   "fieldtype": "Datetime",
+   "label": "Cancelled At"
+  },
+  {
+   "fieldname": "cancelled_by",
+   "fieldtype": "Link",
+   "label": "Cancelled By",
+   "options": "User"
+  },
+  {
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation Reason"
+  },
+  {
+   "default": 0,
+   "fieldname": "is_late_cancellation",
+   "fieldtype": "Check",
+   "label": "Late Cancellation",
+   "description": "Cancelled after cutoff time"
   },
   {
    "fieldname": "section_break_csbe",
@@ -78,7 +148,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-10-08 00:10:03.492847",
+ "modified": "2025-10-16 09:50:46.600042",
  "modified_by": "Administrator",
  "module": "peoplenext",
  "name": "Employee Food Order",

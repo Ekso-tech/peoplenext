@@ -5,12 +5,19 @@
  "creation": "2025-09-21 13:10:47.978964",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": [
-  "details_section",
-  "food_item_name",
-  "type",
-  "description"
- ],
+  "field_order": [
+   "details_section",
+   "food_item_name",
+   "type",
+   "meal_type",
+   "description",
+   "cutoff_section",
+   "cutoff_time",
+   "emergency_cutoff_time",
+   "price_section",
+   "subsidized_price",
+   "non_subsidized_price"
+  ],
  "fields": [
   {
    "fieldname": "details_section",
@@ -26,16 +33,58 @@
    "unique": 1
   },
   {
-   "fieldname": "description",
-   "fieldtype": "Small Text",
-   "label": "Description"
-  },
-  {
    "fieldname": "type",
    "fieldtype": "Select",
    "label": "Type",
    "options": "Subsidized\nNon Subsidized",
    "reqd": 1
+  },
+  {
+   "fieldname": "meal_type",
+   "fieldtype": "Select",
+   "label": "Meal Type",
+   "options": "Veg\nNon-Veg\nBoth",
+   "default": "Veg",
+   "description": "Type of meal - Non-Veg items require morning booking"
+  },
+   {
+    "fieldname": "description",
+    "fieldtype": "Small Text",
+    "label": "Description"
+   },
+   {
+    "fieldname": "cutoff_section",
+    "fieldtype": "Section Break",
+    "label": "Cutoff Times"
+   },
+   {
+    "fieldname": "cutoff_time",
+    "fieldtype": "Time",
+    "label": "Cutoff Time",
+    "description": "Time in 24-hour format (HH:MM) before which booking must be made for this food item"
+   },
+   {
+    "fieldname": "emergency_cutoff_time",
+    "fieldtype": "Time",
+    "label": "Emergency Booking Cutoff Time",
+    "description": "Time in 24-hour format (HH:MM) before which emergency booking must be made for this food item"
+   },
+   {
+    "fieldname": "price_section",
+    "fieldtype": "Section Break",
+    "label": "Pricing"
+   },
+  {
+   "fieldname": "subsidized_price",
+   "fieldtype": "Currency",
+   "label": "Subsidized Price",
+   "description": "Price for subsidized coupon"
+  },
+  {
+   "fieldname": "non_subsidized_price",
+   "fieldtype": "Currency",
+   "label": "Non-Subsidized Price",
+   "description": "Price for non-subsidized coupon"
   }
  ],
  "grid_page_length": 50,
@@ -59,6 +108,10 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
   }
  ],
  "row_format": "Dynamic",

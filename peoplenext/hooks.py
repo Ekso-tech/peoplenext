@@ -33,11 +33,13 @@ fixtures = [
 
 app_include_css = [
 	"/assets/peoplenext/js/lib/leaflet_fullscreen/leaflet.fullscreen.css",
+	"/assets/peoplenext/css/workspace_theme.css",
 ]
 
 app_include_js = [
 	"/assets/peoplenext/js/lib/leaflet_fullscreen/Leaflet.fullscreen.min.js",
 	"peoplenext.bundle.js",
+	# "/assets/peoplenext/js/workspace_theme.js",  # Temporarily disabled
 ]
 
 # include js, css files in header of web template
@@ -274,4 +276,14 @@ doc_events = {
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
-
+scheduler_events = {
+    "daily": [
+        "peoplenext.peoplenext.doctype.training_feedback.training_feedback.send_feedback_reminders",
+        "peoplenext.peoplenext.doctype.training_effectiveness.training_effectiveness.send_effectiveness_reminders"
+    ],
+    "weekly": [
+        "peoplenext.peoplenext.doctype.training_feedback.training_feedback.escalate_pending_feedback",
+        "peoplenext.peoplenext.doctype.training_effectiveness.training_effectiveness.escalate_pending_evaluations",
+        "peoplenext.peoplenext.doctype.training_effectiveness.training_effectiveness.create_effectiveness_evaluations"
+    ]
+}

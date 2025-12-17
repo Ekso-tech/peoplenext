@@ -1,0 +1,330 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:TN-{####}",
+ "creation": "2025-11-05 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "training_need_details_section",
+  "employee",
+  "employee_name",
+  "department",
+  "designation",
+  "column_break_wert",
+  "identified_by",
+  "identification_source",
+  "need_identified_date",
+  "priority",
+  "training_details_section",
+  "training_topic",
+  "training_description",
+  "skills_to_develop",
+  "justification",
+  "column_break_yuio",
+  "training_category",
+  "training_type",
+  "preferred_duration",
+  "preferred_timeframe",
+  "approval_section",
+  "status",
+  "column_break_appr",
+  "hod_approval",
+  "hod_approved_by",
+  "hod_approval_date",
+  "column_break_hrap",
+  "hr_approval",
+  "hr_approved_by",
+  "hr_approval_date",
+  "additional_information_section",
+  "estimated_cost",
+  "number_of_participants",
+  "column_break_addl",
+  "suggested_trainer",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "training_need_details_section",
+   "fieldtype": "Section Break",
+   "label": "Training Need Details"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_wert",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "identified_by",
+   "fieldtype": "Link",
+   "label": "Identified By",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "identification_source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Identification Source",
+   "options": "Employee Self\nHOD\nLeadership\nPerformance Appraisal\nSkill Gap Analysis\nCompliance Requirement",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "need_identified_date",
+   "fieldtype": "Date",
+   "label": "Need Identified Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Priority",
+   "options": "Low\nMedium\nHigh\nUrgent",
+   "reqd": 1
+  },
+  {
+   "fieldname": "training_details_section",
+   "fieldtype": "Section Break",
+   "label": "Training Details"
+  },
+  {
+   "fieldname": "training_topic",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Training Topic",
+   "options": "Training Topic",
+   "reqd": 1
+  },
+  {
+   "fieldname": "training_description",
+   "fieldtype": "Text Editor",
+   "label": "Training Description",
+   "reqd": 1
+  },
+  {
+   "fieldname": "skills_to_develop",
+   "fieldtype": "Small Text",
+   "label": "Skills to Develop"
+  },
+  {
+   "fieldname": "justification",
+   "fieldtype": "Text Editor",
+   "label": "Justification"
+  },
+  {
+   "fieldname": "column_break_yuio",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "training_category",
+   "fieldtype": "Select",
+   "label": "Training Category",
+   "options": "Technical\nManagerial\nEHS\nLegal\nBehavioral"
+  },
+  {
+   "fieldname": "training_type",
+   "fieldtype": "Select",
+   "label": "Training Type",
+   "options": "Internal\nExternal\nOnline\nOn-the-Job"
+  },
+  {
+   "fieldname": "preferred_duration",
+   "fieldtype": "Select",
+   "label": "Preferred Duration",
+   "options": "1 Day\n2 Days\n3 Days\n1 Week\n2 Weeks\n1 Month\n3 Months\n6 Months"
+  },
+  {
+   "fieldname": "preferred_timeframe",
+   "fieldtype": "Select",
+   "label": "Preferred Timeframe",
+   "options": "Immediate\nWithin 1 Month\nWithin 3 Months\nWithin 6 Months\nWithin 1 Year"
+  },
+  {
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break",
+   "label": "Approval Details"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPending HOD Approval\nPending HR Approval\nApproved\nRejected\nPlanned\nCompleted",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_appr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "hod_approval",
+   "fieldtype": "Check",
+   "label": "HOD Approval"
+  },
+  {
+   "depends_on": "eval:doc.hod_approval==1",
+   "fieldname": "hod_approved_by",
+   "fieldtype": "Link",
+   "label": "HOD Approved By",
+   "options": "User"
+  },
+  {
+   "depends_on": "eval:doc.hod_approval==1",
+   "fieldname": "hod_approval_date",
+   "fieldtype": "Date",
+   "label": "HOD Approval Date"
+  },
+  {
+   "fieldname": "column_break_hrap",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "hr_approval",
+   "fieldtype": "Check",
+   "label": "HR Approval"
+  },
+  {
+   "depends_on": "eval:doc.hr_approval==1",
+   "fieldname": "hr_approved_by",
+   "fieldtype": "Link",
+   "label": "HR Approved By",
+   "options": "User"
+  },
+  {
+   "depends_on": "eval:doc.hr_approval==1",
+   "fieldname": "hr_approval_date",
+   "fieldtype": "Date",
+   "label": "HR Approval Date"
+  },
+  {
+   "fieldname": "additional_information_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Information"
+  },
+  {
+   "fieldname": "estimated_cost",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Estimated Cost"
+  },
+  {
+   "default": "1",
+   "fieldname": "number_of_participants",
+   "fieldtype": "Int",
+   "label": "Number of Participants"
+  },
+  {
+   "fieldname": "column_break_addl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "suggested_trainer",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Suggested Trainer/Institute"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-11-18 21:15:09.773076",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Need",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Employee",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,415 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Training Needs by Category") }}{% endblock %}
+
+{% block page_content %}
+<div class="container-fluid">
+	<div class="row">
+		<div class="col-12">
+			<div class="page-header">
+				<h1 class="page-title">{{ _("Training Needs by Category") }}</h1>
+				<div class="page-actions">
+					<a href="/app/training-need" class="btn btn-primary">
+						<i class="fa fa-plus"></i> {{ _("New Training Need") }}
+					</a>
+					<a href="/app/training-need/list" class="btn btn-secondary">
+						<i class="fa fa-list"></i> {{ _("View All") }}
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Filters Section -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Filters") }}</h5>
+				</div>
+				<div class="card-body">
+					<form method="GET" action="/training-needs-category-view" class="row">
+						<div class="col-md-3">
+							<label>{{ _("Category") }}</label>
+							<select name="category" class="form-control">
+								<option value="">{{ _("All Categories") }}</option>
+								{% for cat in categories %}
+								<option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>
+									{{ cat }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label>{{ _("Status") }}</label>
+							<select name="status" class="form-control">
+								<option value="">{{ _("All Statuses") }}</option>
+								{% for status in statuses %}
+								<option value="{{ status.status }}" {% if current_status == status.status %}selected{% endif %}>
+									{{ status.status }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label>{{ _("Priority") }}</label>
+							<select name="priority" class="form-control">
+								<option value="">{{ _("All Priorities") }}</option>
+								{% for priority in priorities %}
+								<option value="{{ priority }}" {% if current_priority == priority %}selected{% endif %}>
+									{{ priority }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						<div class="col-md-3">
+							<label>&nbsp;</label><br>
+							<button type="submit" class="btn btn-primary">
+								<i class="fa fa-filter"></i> {{ _("Apply Filters") }}
+							</button>
+							<a href="/training-needs-category-view" class="btn btn-secondary">
+								<i class="fa fa-times"></i> {{ _("Clear") }}
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Overall Summary -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Overall Summary") }}</h5>
+				</div>
+				<div class="card-body">
+					<div class="row text-center">
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-primary">{{ total_needs }}</h3>
+								<p class="text-muted">{{ _("Total Needs") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-warning">
+									{% set pending_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set pending_total = pending_total + stats.pending %}
+									{% endfor %}
+									{{ pending_total }}
+								</h3>
+								<p class="text-muted">{{ _("Pending") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-success">
+									{% set approved_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set approved_total = approved_total + stats.approved %}
+									{% endfor %}
+									{{ approved_total }}
+								</h3>
+								<p class="text-muted">{{ _("Approved") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-info">
+									{% set planned_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set planned_total = planned_total + stats.planned %}
+									{% endfor %}
+									{{ planned_total }}
+								</h3>
+								<p class="text-muted">{{ _("Planned") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-success">
+									{% set completed_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set completed_total = completed_total + stats.completed %}
+									{% endfor %}
+									{{ completed_total }}
+								</h3>
+								<p class="text-muted">{{ _("Completed") }}</p>
+							</div>
+						</div>
+						<div class="col-md-2">
+							<div class="stat-card">
+								<h3 class="text-danger">
+									{% set urgent_total = 0 %}
+									{% for cat, stats in category_stats.items() %}
+										{% set urgent_total = urgent_total + stats.urgent %}
+									{% endfor %}
+									{{ urgent_total }}
+								</h3>
+								<p class="text-muted">{{ _("Urgent") }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Training Needs by Category -->
+	{% for category, needs in needs_by_category.items() %}
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card category-card">
+				<div class="card-header category-header">
+					<div class="d-flex justify-content-between align-items-center">
+						<h4 class="mb-0">
+							<i class="fa fa-folder-open"></i> {{ category or _("Uncategorized") }}
+						</h4>
+						<div>
+							{% set stats = category_stats[category] %}
+							<span class="badge badge-info">{{ _("Total") }}: {{ stats.total }}</span>
+							{% if stats.pending > 0 %}
+							<span class="badge badge-warning">{{ _("Pending") }}: {{ stats.pending }}</span>
+							{% endif %}
+							{% if stats.approved > 0 %}
+							<span class="badge badge-success">{{ _("Approved") }}: {{ stats.approved }}</span>
+							{% endif %}
+							{% if stats.planned > 0 %}
+							<span class="badge badge-info">{{ _("Planned") }}: {{ stats.planned }}</span>
+							{% endif %}
+							{% if stats.completed > 0 %}
+							<span class="badge badge-success">{{ _("Completed") }}: {{ stats.completed }}</span>
+							{% endif %}
+							{% if stats.urgent > 0 %}
+							<span class="badge badge-danger">{{ _("Urgent") }}: {{ stats.urgent }}</span>
+							{% endif %}
+							{% if stats.total_cost > 0 %}
+							<span class="badge badge-primary">
+								{{ _("Est. Cost") }}: {{ stats.total_cost_formatted }}
+							</span>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover table-sm">
+							<thead class="thead-light">
+								<tr>
+									<th style="width: 5%;">{{ _("S.No") }}</th>
+									<th style="width: 8%;">{{ _("Need ID") }}</th>
+									<th style="width: 12%;">{{ _("Employee") }}</th>
+									<th style="width: 10%;">{{ _("Department") }}</th>
+									<th style="width: 15%;">{{ _("Training Topic") }}</th>
+									<th style="width: 8%;">{{ _("Priority") }}</th>
+									<th style="width: 8%;">{{ _("Status") }}</th>
+									<th style="width: 8%;">{{ _("HOD Approval") }}</th>
+									<th style="width: 8%;">{{ _("HR Approval") }}</th>
+									<th style="width: 10%;">{{ _("Est. Cost") }}</th>
+									<th style="width: 8%;">{{ _("Action") }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for need in needs %}
+								<tr>
+									<td>{{ loop.index }}</td>
+									<td>
+										<a href="/app/training-need/{{ need.name }}" target="_blank">
+											{{ need.name }}
+										</a>
+									</td>
+									<td>
+										<div>
+											<strong>{{ need.employee_name or need.employee }}</strong><br>
+											<small class="text-muted">{{ need.designation or "" }}</small>
+										</div>
+									</td>
+									<td>{{ need.department or "-" }}</td>
+									<td>
+										<div>
+											<strong>{{ need.training_topic or "-" }}</strong>
+											{% if need.training_description %}
+											<br><small class="text-muted">{{ need.training_description[:50] }}{% if need.training_description|length > 50 %}...{% endif %}</small>
+											{% endif %}
+										</div>
+									</td>
+									<td>
+										{% if need.priority == "Urgent" %}
+											<span class="badge badge-danger">{{ need.priority }}</span>
+										{% elif need.priority == "High" %}
+											<span class="badge badge-warning">{{ need.priority }}</span>
+										{% elif need.priority == "Medium" %}
+											<span class="badge badge-info">{{ need.priority }}</span>
+										{% elif need.priority == "Low" %}
+											<span class="badge badge-secondary">{{ need.priority }}</span>
+										{% else %}
+											<span class="badge badge-light">{{ need.priority or "-" }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.status == "Approved" %}
+											<span class="badge badge-success">{{ need.status }}</span>
+										{% elif need.status == "Pending" %}
+											<span class="badge badge-warning">{{ need.status }}</span>
+										{% elif need.status == "Planned" %}
+											<span class="badge badge-info">{{ need.status }}</span>
+										{% elif need.status == "Completed" %}
+											<span class="badge badge-success">{{ need.status }}</span>
+										{% elif need.status == "Rejected" %}
+											<span class="badge badge-danger">{{ need.status }}</span>
+										{% else %}
+											<span class="badge badge-secondary">{{ need.status or "-" }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.hod_approval == "Approved" %}
+											<span class="badge badge-success">{{ _("Approved") }}</span>
+											{% if need.hod_approved_by %}
+											<br><small class="text-muted">{{ need.hod_approved_by }}</small>
+											{% endif %}
+										{% elif need.hod_approval == "Rejected" %}
+											<span class="badge badge-danger">{{ _("Rejected") }}</span>
+										{% else %}
+											<span class="badge badge-warning">{{ _("Pending") }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.hr_approval == "Approved" %}
+											<span class="badge badge-success">{{ _("Approved") }}</span>
+											{% if need.hr_approved_by %}
+											<br><small class="text-muted">{{ need.hr_approved_by }}</small>
+											{% endif %}
+										{% elif need.hr_approval == "Rejected" %}
+											<span class="badge badge-danger">{{ _("Rejected") }}</span>
+										{% else %}
+											<span class="badge badge-warning">{{ _("Pending") }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if need.estimated_cost_formatted %}
+											{{ need.estimated_cost_formatted }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										<a href="/app/training-need/{{ need.name }}" class="btn btn-xs btn-primary" target="_blank">
+											<i class="fa fa-eye"></i> {{ _("View") }}
+										</a>
+									</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endfor %}
+
+	{% if not needs_by_category %}
+	<div class="row">
+		<div class="col-12">
+			<div class="alert alert-info text-center">
+				<i class="fa fa-info-circle"></i> {{ _("No training needs found matching the selected filters.") }}
+			</div>
+		</div>
+	</div>
+	{% endif %}
+</div>
+
+<style>
+	.page-header {
+		margin-bottom: 20px;
+		padding-bottom: 15px;
+		border-bottom: 2px solid #e0e0e0;
+	}
+	
+	.page-title {
+		margin: 0;
+		font-size: 24px;
+		font-weight: 600;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.page-actions .btn {
+		margin-left: 5px;
+	}
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+	}
+	
+	.card-header {
+		background-color: #f8f9fa;
+		border-bottom: 1px solid #dee2e6;
+		padding: 15px;
+	}
+	
+	.category-header {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+	}
+	
+	.category-header h4 {
+		color: white;
+	}
+	
+	.category-header .badge {
+		background-color: rgba(255, 255, 255, 0.2);
+		color: white;
+	}
+	
+	.stat-card {
+		padding: 20px;
+	}
+	
+	.stat-card h3 {
+		margin: 0;
+		font-size: 32px;
+		font-weight: bold;
+	}
+	
+	.table th {
+		background-color: #f8f9fa;
+		font-weight: 600;
+		font-size: 12px;
+	}
+	
+	.table td {
+		font-size: 12px;
+		vertical-align: middle;
+	}
+	
+	.badge {
+		padding: 5px 10px;
+		font-size: 11px;
+	}
+	
+	.table-responsive {
+		max-height: 600px;
+		overflow-y: auto;
+	}
+	
+	@media (max-width: 768px) {
+		.page-actions {
+			margin-top: 10px;
+		}
+		
+		.page-actions .btn {
+			display: block;
+			width: 100%;
+			margin: 5px 0;
+		}
+	}
+</style>
+{% endblock %}
+

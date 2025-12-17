@@ -6,7 +6,18 @@
  "engine": "InnoDB",
  "field_order": [
   "canteen_settings_section",
-  "subsidized_food_threshold_hours"
+  "subsidized_food_threshold_hours",
+  "non_veg_booking_section",
+  "non_veg_booking_start_time",
+  "non_veg_booking_end_time",
+  "booking_cutoff_section",
+  "booking_cutoff_hours",
+  "meal_time_section",
+  "lunch_time",
+  "dinner_time",
+  "alert_settings_section",
+  "sudden_drop_threshold",
+  "holiday_list"
  ],
  "fields": [
   {
@@ -18,6 +29,82 @@
    "fieldname": "subsidized_food_threshold_hours",
    "fieldtype": "Int",
    "label": "Subsidized Food Booking threshold in Hours"
+  },
+  {
+   "default": 1,
+   "fieldname": "daily_subsidized_limit",
+   "fieldtype": "Int",
+   "label": "Daily Subsidized Limit",
+   "description": "Maximum number of subsidized coupons per employee per day"
+  },
+  {
+   "fieldname": "non_veg_booking_section",
+   "fieldtype": "Section Break",
+   "label": "Non-Veg Booking Window"
+  },
+  {
+   "default": "06:00",
+   "fieldname": "non_veg_booking_start_time",
+   "fieldtype": "Time",
+   "label": "Non-Veg Booking Start Time",
+   "description": "Start time for non-veg meal bookings (e.g., 06:00 AM)"
+  },
+  {
+   "default": "10:00",
+   "fieldname": "non_veg_booking_end_time",
+   "fieldtype": "Time",
+   "label": "Non-Veg Booking End Time",
+   "description": "End time for non-veg meal bookings (e.g., 10:00 AM)"
+  },
+  {
+   "fieldname": "booking_cutoff_section",
+   "fieldtype": "Section Break",
+   "label": "Booking Cutoff Settings"
+  },
+  {
+   "default": 2,
+   "fieldname": "booking_cutoff_hours",
+   "fieldtype": "Int",
+   "label": "Booking Cutoff (Hours Before Mealtime)",
+   "description": "Hours before mealtime when bookings/cancellations are no longer allowed"
+  },
+  {
+   "fieldname": "meal_time_section",
+   "fieldtype": "Section Break",
+   "label": "Meal Times"
+  },
+  {
+   "default": "12:00",
+   "fieldname": "lunch_time",
+   "fieldtype": "Time",
+   "label": "Lunch Time",
+   "description": "Default lunch time for cutoff calculations"
+  },
+  {
+   "default": "19:00",
+   "fieldname": "dinner_time",
+   "fieldtype": "Time",
+   "label": "Dinner Time",
+   "description": "Default dinner time for cutoff calculations"
+  },
+  {
+   "fieldname": "alert_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Alert Settings"
+  },
+  {
+   "default": 30,
+   "fieldname": "sudden_drop_threshold",
+   "fieldtype": "Int",
+   "label": "Sudden Drop Alert Threshold",
+   "description": "Number of cancellations in 1 hour to trigger alert"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List",
+   "description": "Holiday list for special events and festivals"
   }
  ],
  "grid_page_length": 50,

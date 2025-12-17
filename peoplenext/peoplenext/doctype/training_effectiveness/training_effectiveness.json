@@ -1,0 +1,350 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:TEF-{training_event}-{employee}",
+ "creation": "2025-11-05 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "effectiveness_details_section",
+  "training_event",
+  "training_topic",
+  "training_date",
+  "evaluation_date",
+  "column_break_eff",
+  "employee",
+  "employee_name",
+  "department",
+  "designation",
+  "reporting_manager",
+  "evaluation_section",
+  "knowledge_retention",
+  "skills_application",
+  "performance_improvement",
+  "behavioral_change",
+  "column_break_eval",
+  "impact_on_work",
+  "productivity_increase",
+  "quality_improvement",
+  "confidence_level",
+  "detailed_evaluation_section",
+  "practical_application_examples",
+  "challenges_faced",
+  "support_required",
+  "column_break_detail",
+  "measurable_improvements",
+  "future_training_needs",
+  "recommendations",
+  "manager_evaluation_section",
+  "manager_rating",
+  "manager_comments",
+  "column_break_manager",
+  "evaluated_by",
+  "evaluation_status",
+  "evaluation_completed_date",
+  "reminder_section",
+  "reminder_sent",
+  "last_reminder_date",
+  "column_break_remind",
+  "escalated",
+  "escalation_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "effectiveness_details_section",
+   "fieldtype": "Section Break",
+   "label": "Effectiveness Details"
+  },
+  {
+   "fieldname": "training_event",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Training Event",
+   "options": "Training Event",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "training_event.training_topic",
+   "fieldname": "training_topic",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Training Topic",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "training_event.training_date",
+   "fieldname": "training_date",
+   "fieldtype": "Date",
+   "label": "Training Date",
+   "read_only": 1
+  },
+  {
+   "description": "Evaluation should be done 3 months after training",
+   "fieldname": "evaluation_date",
+   "fieldtype": "Date",
+   "label": "Evaluation Date"
+  },
+  {
+   "fieldname": "column_break_eff",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.reports_to",
+   "fieldname": "reporting_manager",
+   "fieldtype": "Link",
+   "label": "Reporting Manager",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evaluation_section",
+   "fieldtype": "Section Break",
+   "label": "Evaluation (1-5 Scale)"
+  },
+  {
+   "fieldname": "knowledge_retention",
+   "fieldtype": "Rating",
+   "label": "Knowledge Retention"
+  },
+  {
+   "fieldname": "skills_application",
+   "fieldtype": "Rating",
+   "label": "Skills Application on Job"
+  },
+  {
+   "fieldname": "performance_improvement",
+   "fieldtype": "Rating",
+   "label": "Performance Improvement"
+  },
+  {
+   "fieldname": "behavioral_change",
+   "fieldtype": "Rating",
+   "label": "Behavioral Change"
+  },
+  {
+   "fieldname": "column_break_eval",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "impact_on_work",
+   "fieldtype": "Rating",
+   "label": "Impact on Work Quality"
+  },
+  {
+   "fieldname": "productivity_increase",
+   "fieldtype": "Rating",
+   "label": "Productivity Increase"
+  },
+  {
+   "fieldname": "quality_improvement",
+   "fieldtype": "Rating",
+   "label": "Quality Improvement"
+  },
+  {
+   "fieldname": "confidence_level",
+   "fieldtype": "Rating",
+   "label": "Confidence Level Increase"
+  },
+  {
+   "fieldname": "detailed_evaluation_section",
+   "fieldtype": "Section Break",
+   "label": "Detailed Evaluation"
+  },
+  {
+   "fieldname": "practical_application_examples",
+   "fieldtype": "Text Editor",
+   "label": "Practical Application Examples"
+  },
+  {
+   "fieldname": "challenges_faced",
+   "fieldtype": "Text Editor",
+   "label": "Challenges Faced in Application"
+  },
+  {
+   "fieldname": "support_required",
+   "fieldtype": "Small Text",
+   "label": "Additional Support Required"
+  },
+  {
+   "fieldname": "column_break_detail",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "measurable_improvements",
+   "fieldtype": "Text Editor",
+   "label": "Measurable Improvements (KPIs)"
+  },
+  {
+   "fieldname": "future_training_needs",
+   "fieldtype": "Small Text",
+   "label": "Future Training Needs Identified"
+  },
+  {
+   "fieldname": "recommendations",
+   "fieldtype": "Text Editor",
+   "label": "Recommendations"
+  },
+  {
+   "fieldname": "manager_evaluation_section",
+   "fieldtype": "Section Break",
+   "label": "Manager Evaluation"
+  },
+  {
+   "fieldname": "manager_rating",
+   "fieldtype": "Rating",
+   "label": "Manager Overall Rating"
+  },
+  {
+   "fieldname": "manager_comments",
+   "fieldtype": "Text Editor",
+   "label": "Manager Comments"
+  },
+  {
+   "fieldname": "column_break_manager",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evaluated_by",
+   "fieldtype": "Link",
+   "label": "Evaluated By",
+   "options": "User"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "evaluation_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Evaluation Status",
+   "options": "Pending\nIn Progress\nCompleted\nOverdue",
+   "reqd": 1
+  },
+  {
+   "fieldname": "evaluation_completed_date",
+   "fieldtype": "Date",
+   "label": "Evaluation Completed Date"
+  },
+  {
+   "fieldname": "reminder_section",
+   "fieldtype": "Section Break",
+   "label": "Reminder & Escalation"
+  },
+  {
+   "default": "0",
+   "fieldname": "reminder_sent",
+   "fieldtype": "Check",
+   "label": "Reminder Sent"
+  },
+  {
+   "fieldname": "last_reminder_date",
+   "fieldtype": "Date",
+   "label": "Last Reminder Date"
+  },
+  {
+   "fieldname": "column_break_remind",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "escalated",
+   "fieldtype": "Check",
+   "label": "Escalated"
+  },
+  {
+   "fieldname": "escalation_date",
+   "fieldtype": "Date",
+   "label": "Escalation Date"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-11-05 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "peoplenext",
+ "name": "Training Effectiveness",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Employee",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
+

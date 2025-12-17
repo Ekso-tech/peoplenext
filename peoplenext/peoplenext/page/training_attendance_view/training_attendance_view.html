@@ -1,0 +1,341 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Training Attendance View") }}{% endblock %}
+
+{% block page_content %}
+<div class="container-fluid">
+	<div class="row">
+		<div class="col-12">
+			<div class="page-header">
+				<h1 class="page-title">{{ _("Training Attendance View") }}</h1>
+				{% if not show_event_list %}
+				<div class="page-actions">
+					<a href="/app/training-event/{{ training_event }}" class="btn btn-primary">
+						<i class="fa fa-arrow-left"></i> {{ _("Back to Training Event") }}
+					</a>
+					<a href="/training-attendance-view" class="btn btn-secondary">
+						<i class="fa fa-list"></i> {{ _("Select Another Event") }}
+					</a>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+
+	{% if show_event_list %}
+	<!-- Training Events List -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Select Training Event") }}</h5>
+				</div>
+				<div class="card-body">
+					{% if training_events %}
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover">
+							<thead class="thead-light">
+								<tr>
+									<th>{{ _("Event ID") }}</th>
+									<th>{{ _("Training Topic") }}</th>
+									<th>{{ _("Training Date") }}</th>
+									<th>{{ _("Trainer") }}</th>
+									<th>{{ _("Venue") }}</th>
+									<th>{{ _("Status") }}</th>
+									<th>{{ _("Action") }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for event in training_events %}
+								<tr>
+									<td>{{ event.name }}</td>
+									<td>{{ event.training_topic or "-" }}</td>
+									<td>
+										{{ frappe.utils.format_date(event.training_date) }}
+										{% if event.training_to_date and event.training_to_date != event.training_date %}
+											to {{ frappe.utils.format_date(event.training_to_date) }}
+										{% endif %}
+									</td>
+									<td>{{ event.trainer_name or "N/A" }}</td>
+									<td>{{ event.venue or "N/A" }}</td>
+									<td>
+										{% if event.status == "Scheduled" %}
+											<span class="badge badge-info">{{ event.status }}</span>
+										{% elif event.status == "Completed" %}
+											<span class="badge badge-success">{{ event.status }}</span>
+										{% elif event.status == "Cancelled" %}
+											<span class="badge badge-danger">{{ event.status }}</span>
+										{% else %}
+											<span class="badge badge-secondary">{{ event.status or "-" }}</span>
+										{% endif %}
+									</td>
+									<td>
+										<a href="/training-attendance-view?training_event={{ event.name }}" class="btn btn-sm btn-primary">
+											<i class="fa fa-eye"></i> {{ _("View Attendance") }}
+										</a>
+									</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+					{% else %}
+					<div class="alert alert-info">
+						<i class="fa fa-info-circle"></i> {{ _("No training events found.") }}
+					</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% else %}
+	<!-- Training Event Details -->
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Training Event Details") }}</h5>
+				</div>
+				<div class="card-body">
+					<div class="row">
+						<div class="col-md-3">
+							<strong>{{ _("Training Topic") }}:</strong><br>
+							{{ event_details.training_topic }}
+						</div>
+						<div class="col-md-3">
+							<strong>{{ _("Date Range") }}:</strong><br>
+							{{ frappe.utils.format_date(event_details.training_date) }}
+							{% if event_details.training_to_date and event_details.training_to_date != event_details.training_date %}
+								to {{ frappe.utils.format_date(event_details.training_to_date) }}
+							{% endif %}
+						</div>
+						<div class="col-md-3">
+							<strong>{{ _("Trainer") }}:</strong><br>
+							{{ event_details.trainer_name or "N/A" }}
+						</div>
+						<div class="col-md-3">
+							<strong>{{ _("Venue") }}:</strong><br>
+							{{ event_details.venue or "N/A" }}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Attendance by Date -->
+	{% for date in training_dates %}
+	<div class="row mb-4">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h5 class="mb-0">
+						<i class="fa fa-calendar"></i> {{ frappe.utils.format_date(date) }}
+					</h5>
+					<div>
+						{% set summary = attendance_by_date[date].summary %}
+						<span class="badge badge-info">{{ _("Total") }}: {{ summary.total }}</span>
+						<span class="badge badge-success">{{ _("Present") }}: {{ summary.present }}</span>
+						<span class="badge badge-danger">{{ _("Absent") }}: {{ summary.absent }}</span>
+						{% if summary.not_marked > 0 %}
+						<span class="badge badge-secondary">{{ _("Not Marked") }}: {{ summary.not_marked }}</span>
+						{% endif %}
+						{% if summary.partially_present > 0 %}
+						<span class="badge badge-warning">{{ _("Partially Present") }}: {{ summary.partially_present }}</span>
+						{% endif %}
+						{% if summary.late > 0 %}
+						<span class="badge badge-warning">{{ _("Late") }}: {{ summary.late }}</span>
+						{% endif %}
+						{% if summary.total > 0 %}
+						{% set attendance_pct = (summary.present / summary.total) * 100 %}
+						<span class="badge badge-primary">
+							{{ _("Attendance") }}: {{ "%.1f"|format(attendance_pct|float) }}%
+						</span>
+						{% endif %}
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover">
+							<thead class="thead-light">
+								<tr>
+									<th style="width: 5%;">{{ _("S.No") }}</th>
+									<th style="width: 10%;">{{ _("Employee ID") }}</th>
+									<th style="width: 15%;">{{ _("Employee Name") }}</th>
+									<th style="width: 12%;">{{ _("Department") }}</th>
+									<th style="width: 10%;">{{ _("Status") }}</th>
+									<th style="width: 10%;">{{ _("Check-in") }}</th>
+									<th style="width: 10%;">{{ _("Check-out") }}</th>
+									<th style="width: 10%;">{{ _("Hours") }}</th>
+									<th style="width: 18%;">{{ _("Remarks") }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% set attendance_map = attendance_by_date[date].records %}
+								{% for participant in participants %}
+								{% set attendance = attendance_map.get(participant.employee) %}
+								<tr>
+									<td>{{ loop.index }}</td>
+									<td>{{ participant.employee }}</td>
+									<td>{{ participant.employee_name }}</td>
+									<td>{{ participant.department or "" }}</td>
+									<td>
+										{% if attendance %}
+											{% set status = attendance.attendance_status %}
+											{% if status == "Present" %}
+												<span class="badge badge-success">{{ status }}</span>
+											{% elif status == "Absent" %}
+												<span class="badge badge-danger">{{ status }}</span>
+											{% elif status == "Partially Present" %}
+												<span class="badge badge-warning">{{ status }}</span>
+											{% elif status == "Late" %}
+												<span class="badge badge-info">{{ status }}</span>
+											{% else %}
+												<span class="badge badge-secondary">{{ status }}</span>
+											{% endif %}
+										{% else %}
+											<span class="badge badge-secondary">{{ _("Not Marked") }}</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.check_in_time %}
+											{{ frappe.utils.format_time(attendance.check_in_time) }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.check_out_time %}
+											{{ frappe.utils.format_time(attendance.check_out_time) }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.actual_hours_attended %}
+											{{ "%.2f"|format(attendance.actual_hours_attended|float) }} {{ _("hrs") }}
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if attendance and attendance.attendance_remarks %}
+											<small>{{ attendance.attendance_remarks }}</small>
+										{% else %}
+											<span class="text-muted">-</span>
+										{% endif %}
+									</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endfor %}
+
+	<!-- Summary Card -->
+	<div class="row">
+		<div class="col-12">
+			<div class="card">
+				<div class="card-header">
+					<h5 class="mb-0">{{ _("Overall Summary") }}</h5>
+				</div>
+				<div class="card-body">
+					<div class="row text-center">
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-primary">{{ event_details.total_participants }}</h3>
+								<p class="text-muted">{{ _("Total Participants") }}</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-success">
+									{% set total_present = 0 %}
+									{% for date in training_dates %}
+										{% set total_present = total_present + attendance_by_date[date].summary.present %}
+									{% endfor %}
+									{{ total_present }}
+								</h3>
+								<p class="text-muted">{{ _("Total Present Days") }}</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-danger">
+									{% set total_absent = 0 %}
+									{% for date in training_dates %}
+										{% set total_absent = total_absent + attendance_by_date[date].summary.absent %}
+									{% endfor %}
+									{{ total_absent }}
+								</h3>
+								<p class="text-muted">{{ _("Total Absent Days") }}</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="stat-card">
+								<h3 class="text-info">{{ training_dates|length }}</h3>
+								<p class="text-muted">{{ _("Training Days") }}</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+</div>
+
+<style>
+	.page-header {
+		margin-bottom: 20px;
+		padding-bottom: 15px;
+		border-bottom: 2px solid #e0e0e0;
+	}
+	
+	.page-title {
+		margin: 0;
+		font-size: 24px;
+		font-weight: 600;
+	}
+	
+	.page-actions {
+		margin-top: 10px;
+	}
+	
+	.card {
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		margin-bottom: 20px;
+	}
+	
+	.card-header {
+		background-color: #f8f9fa;
+		border-bottom: 1px solid #dee2e6;
+		padding: 15px;
+	}
+	
+	.stat-card {
+		padding: 20px;
+	}
+	
+	.stat-card h3 {
+		margin: 0;
+		font-size: 32px;
+		font-weight: bold;
+	}
+	
+	.table th {
+		background-color: #f8f9fa;
+		font-weight: 600;
+	}
+	
+	.badge {
+		padding: 5px 10px;
+		font-size: 12px;
+	}
+</style>
+{% endblock %}
+
